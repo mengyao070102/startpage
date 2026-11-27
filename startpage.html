@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>我的启动主页 · 待办清单</title>
-<!-- version: r7.1 · 2026-11-26 -->
+<!-- version: r8.0 · 2026-11-26 -->
 <style>
   :root{
     --accent:#3b82f6;
@@ -598,6 +598,14 @@
     padding:4px 8px;border-radius:8px;cursor:pointer;flex:0 0 auto;
   }
   .userBar button:hover{background:var(--accent-soft);color:var(--accent-d)}
+  .syncBtn{
+    display:block;width:100%;margin-top:8px;padding:6px 8px;border:1px solid var(--line);
+    background:#fff;color:var(--muted);font-size:11px;font-weight:700;border-radius:8px;cursor:pointer;
+    text-align:center;line-height:1.35;
+  }
+  .syncBtn:hover{background:var(--accent-soft);color:var(--accent-d)}
+  .syncBtn.saving{color:var(--accent-d);border-color:var(--accent-hover)}
+  .syncBtn.error{color:#d1435f;border-color:#f0c6d0}
   .userPanel{
     display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;
     padding:14px;box-shadow:var(--shadow);margin-top:8px;
@@ -683,6 +691,7 @@
         <span id="curUser">👤 —</span>
         <button id="logoutBtn" title="退出当前账号">退出</button>
       </div>
+      <button class="syncBtn" id="syncBtn" title="点击立即重新拉取云端数据">☁️ 云端同步中…</button>
     </nav>
   </aside>
 
@@ -833,15 +842,15 @@
     </div>
 
     <div class="tip">
-      打开页面需先登录：账号由管理员在「👤 用户管理」里分配，首次默认管理员 <b>admin / 123456</b>，登录后请尽快改密码。账号和数据都保存在本机浏览器，不上传云端。<br/>
-      任务「指派给」选择登录账号后，<b>普通用户只能看到指派给自己的任务</b>，管理员看全部；同一浏览器的多个账号共享同一份清单，<b>跨设备需靠导出/导入备份</b>（不走云服务）。任务行的 <b>📊 百分比</b> 可点开滑块调整完成进度（0-100%），勾选完成会自动设为 100%。<br/>
+      打开页面需先登录：账号由管理员在「👤 用户管理」里分配，首次默认管理员 <b>admin / 123456</b>，登录后请尽快改密码。<b>数据已放到云端共享，换设备打开同一网址、登录同一账号即可看到同一套清单</b>；浏览器本地只做缓存。侧栏底部「☁️ 同步」显示同步状态，点一下可手动重新拉取。<br/>
+      任务「指派给」选择登录账号后，<b>普通用户只能看到指派给自己的任务</b>，管理员看全部；所有账号共享同一份云端清单，谁改了都会同步给其他人。任务行的 <b>📊 百分比</b> 可点开滑块调整完成进度（0-100%），勾选完成会自动设为 100%。<br/>
       顶部搜索框可按<b>任务文字 / 执行人 / 活动 / 备注 / 版本名</b>过滤（Esc 或 × 清空）；删错任务别慌——删除后底部会出现「撤销」条，8 秒内可还原；底部「🧹 清除已完成」可一次性清理已完成任务（带确认）；「更多选项」里的截止日可用「今天 / 明天 / 下周」一键填入。<br/>
       添加时点开"更多选项"可选 <b>版本</b> / <b>活动</b>：选版本后任务会<b>归入该版本、显示在版本内</b>（可折叠、点名称重命名、🗑 删除版本会把任务移出）；选活动后同一批多行任务都带上 🏷 活动标签。<br/>
       点任务上的 ✏️ 可改文字 / 优先级 / 截止日 / 执行人 / 版本 / 活动 / 无需验证 / 是否活动 / 测试用例 / 备注；列表里的「👤 执行人」和「📝 备注」都可点开直接编辑（备注 Ctrl/⌘+回车 或 失焦保存，Esc 取消）；每条任务都带状态三态标签，<b>按类型显示不同文案</b>：<b>版本需求</b>显示灰色「测试用例未分配」（点一下即分配）→ 蓝色「测试用例编写中」→ 绿色「✓ 测试用例已完成」；<b>活动类任务</b>显示灰色「FT1未测」→ 蓝色「FT1测试中」→ 绿色「✓ FT1 已测」；点标签即可逐级流转，<b>整行底色同步区分</b>：未开始=浅灰底、进行中=<b>蓝底</b>（标题加粗）、已完成=绿底；点「无需验证」标签可切换，选中后整行置灰显示（置灰优先级最高）；<b>无需验证</b>和<b>已完成</b>的任务在每个版本内默认收起，显示在底部「▸ 展开无需验证 N 项」「▸ 展开已完成 N 项」按钮里，点一下才展开（展开状态会记住，并随备份搬运）。侧栏「📝 待办事项」是一个独立的轻量清单页：只填名称、点圆点完成、自动记录创建时间，适合随手记。<br/>
       侧栏「💡 验证TIPS」是验证流程小抄：点文字直接改、× 删除、＋ 新增，按住每行左侧的 ⠿ <b>可上下拖动调整顺序</b>（拖到哪行就在哪行插入，顺序会随备份搬运）。<br/>
       侧栏星期右侧的「🔐 账号管理」进入独立页面：可新增名称 / 账号 / 密码 / 备注，支持修改、删除、密码显示切换；内容只存本机，并随底部「导出/导入备份」一起搬运。<br/>
       侧栏「分类 → 活动」筛选的是所有标记为「是否活动」的任务（与"活动名称"文本无关）；"活动名称"只用于列表上的 🏷 标签显示。<br/>
-      ⚠️ 数据按"打开方式"隔离：用预览和用浏览器直接打开文件是不同位置，混用会看不到彼此的数据，建议固定一种方式。
+      ☁️ 云端共享：任务 / 版本 / TIPS / 待办事项 / 链接 / 账号管理 / 登录账号都存一份在云端，任意设备打开同一网址自动同步。首次在某设备打开时，页面会先把该设备本机旧数据上传到云端作为初始内容；之后以云端为准。断网时仍可在本机继续用，恢复网络后点「☁️ 重新同步」即可。
     </div>
 
     <div class="undoBar" id="undoBar" style="display:none">
@@ -875,7 +884,147 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
 <script>
+  // ===== 云端共享：所有设备读写同一份清单，本地 localStorage 只做缓存 =====
+  const publicConfig = {
+    endpoint: "https://work-startpage.app.workbuddy.host",
+    publishableKey: "wbpk_Vaos6qf98EU3G1ZGslpHC4_CzS0hyo2Viim7dRSeFVJ21OjmqWPPhxV",
+    oauthRelayBaseUrl: "https://www.workbuddy.cn/v2/as/genie-baas/oauth"
+  };
+  let cloud = null;
+  try{
+    if(window.WorkBuddyCloud && WorkBuddyCloud.createWorkBuddyCloud){
+      cloud = WorkBuddyCloud.createWorkBuddyCloud(publicConfig);
+    }
+  }catch(e){ console.warn("云同步初始化失败", e); }
+
+  // 需要同步的全部本地数据键（密码 hash 也随备份同步，管理员换设备也能分配账号）
+  const SYNC_KEYS = [
+    "startpage_todos_v2", "startpage_versions_v1", "startpage_tips_v1",
+    "startpage_nvopen_v1", "startpage_links_v1", "startpage_simple_v1",
+    "startpage_accounts_v1", "startpage_login_users_v1", "startpage_calc_v1"
+  ];
+  const CLOUD_SLOT = "shared";
+  let syncTimer = null, syncing = false, lastSyncAt = 0, cloudReady = false;
+
+  function setSyncState(text, cls){
+    const b = document.getElementById("syncBtn");
+    if(!b) return;
+    b.textContent = text;
+    b.className = "syncBtn" + (cls ? " " + cls : "");
+  }
+  function snapshot(){
+    const o = { _app:"startpage", _v:"r8.0", _ts:Date.now() };
+    SYNC_KEYS.forEach(k=>{ o[k] = localStorage.getItem(k); });
+    return o;
+  }
+  let applyingCloud = false;
+  function applyPayload(data){
+    if(!data) return false;
+    applyingCloud = true;
+    try{ SYNC_KEYS.forEach(k=>{ if(data[k] != null) localStorage.setItem(k, data[k]); }); }
+    finally{ applyingCloud = false; }
+    return true;
+  }
+  // 拦截需要同步的键：任何本地改动都自动排队上传（800ms 防抖）
+  const _nativeSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(k, v){
+    _nativeSetItem(k, v);
+    if(!applyingCloud && SYNC_KEYS.indexOf(k) >= 0) scheduleCloudPush();
+  };
+  function reloadFromStorage(){
+    todos = load(); versions = loadV(); tips = loadTips(); nvOpen = loadNvOpen();
+    links = loadLinks(); simple = loadSimple(); accounts = loadAccounts();
+    loginUsers = readLoginUsers() || loginUsers;
+    fillAccountDatalist(); renderLinks(); renderSimple(); renderAccounts();
+    if(currentUser && !loginUsers.some(u=>u.id===currentUser.id)) doLogout();
+    else updateUserUI();
+    refreshVerSel(); render(); renderTips();
+  }
+  async function cloudPush(){
+    if(!cloud || syncing) return;
+    syncing = true;
+    setSyncState("☁️ 正在上传…", "saving");
+    try{
+      const payload = snapshot();
+      const { error } = await cloud.database.from("startpage_data").upsert({
+        owner_id: CLOUD_SLOT, payload, owner_name: "共享清单", updated_at: new Date().toISOString()
+      }, { onConflict: "owner_id" });
+      if(error) throw error;
+      lastSyncAt = payload._ts;
+      setSyncState("☁️ 已同步 " + new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}));
+    }catch(e){
+      console.warn("云端上传失败", e);
+      setSyncState("☁️ 同步失败（点此重试）", "error");
+    }finally{ syncing = false; }
+  }
+  function scheduleCloudPush(){
+    if(!cloud || !cloudReady) return;
+    clearTimeout(syncTimer);
+    setSyncState("☁️ 待同步…", "saving");
+    syncTimer = setTimeout(()=>{ syncTimer = null; cloudPush(); }, 800);
+  }
+  // 后台轮询：其他设备改了数据就自动拉取（正在编辑或有待上传内容时跳过，避免打断输入）
+  async function cloudPoll(){
+    if(!cloud || !cloudReady || syncing || syncTimer || !currentUser) return;
+    const ae = document.activeElement;
+    if(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") && ae.id !== "qInp") return;
+    if(typeof editingId !== "undefined" && editingId) return;
+    if(typeof editingSimpleId !== "undefined" && editingSimpleId) return;
+    if(typeof editingAccountId !== "undefined" && editingAccountId) return;
+    try{
+      const { data, error } = await cloud.database.from("startpage_data")
+        .select("payload").eq("owner_id", CLOUD_SLOT).maybeSingle();
+      if(error) return;
+      const p = data && data.payload;
+      if(!p || !(p._ts > lastSyncAt)) return;
+      applyPayload(p); reloadFromStorage();
+      lastSyncAt = p._ts || Date.now();
+      setSyncState("☁️ 已同步 " + new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}));
+    }catch(e){ /* 轮询失败静默，下次再来 */ }
+  }
+  setInterval(cloudPoll, 10000);
+  // 新设备首次打开时，先只拉账号列表（不覆盖业务数据），否则云端分配的账号在本机登录不了
+  async function cloudPullAccountsOnly(){
+    if(!cloud) return false;
+    try{
+      const { data, error } = await cloud.database.from("startpage_data")
+        .select("payload").eq("owner_id", CLOUD_SLOT).maybeSingle();
+      if(error) throw error;
+      const raw = data && data.payload && data.payload["startpage_login_users_v1"];
+      if(raw){
+        applyingCloud = true;
+        try{ localStorage.setItem("startpage_login_users_v1", raw); } finally{ applyingCloud = false; }
+        return true;
+      }
+    }catch(e){ console.warn("云端账号列表拉取失败", e); }
+    return false;
+  }
+  async function cloudPull(){
+    if(!cloud){ setSyncState("☁️ 云服务不可用（本机模式）", "error"); return false; }
+    setSyncState("☁️ 正在拉取…", "saving");
+    try{
+      const { data, error } = await cloud.database.from("startpage_data")
+        .select("payload, updated_at").eq("owner_id", CLOUD_SLOT).maybeSingle();
+      if(error) throw error;
+      if(data && data.payload && applyPayload(data.payload)){
+        reloadFromStorage();
+        lastSyncAt = data.payload._ts || Date.now();
+        setSyncState("☁️ 已同步 " + new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}));
+      }else{
+        // 云端还没有数据：把当前浏览器里的数据作为初始内容上传
+        setSyncState("☁️ 首次上传…", "saving");
+        await cloudPush();
+      }
+      return true;
+    }catch(e){
+      console.warn("云端拉取失败", e);
+      setSyncState("☁️ 同步失败（点此重试）", "error");
+      return false;
+    }
+  }
+
   const KEY = "startpage_todos_v2";
   const KEY_OLD = "startpage_todos_v1";
   const KEY_V = "startpage_versions_v1";
@@ -2165,7 +2314,7 @@
   function backupExport(){
     const data = {
       _app: "startpage",
-      _v: "r7.1",
+      _v: "r8.0",
       todos: localStorage.getItem(KEY),
       versions: localStorage.getItem(KEY_V),
       tips: localStorage.getItem(TIPS_KEY),
@@ -2295,6 +2444,8 @@
     $("#loginPwd").value = "";
     $("#loginOverlay").hidden = true;
     updateUserUI(); setView("task"); render();
+    cloudReady = true;
+    cloudPull();   // 登录后立即对齐云端数据
   }
   function doLogout(){
     currentUser = null;
@@ -2347,8 +2498,20 @@
   $("#logoutBtn").onclick = doLogout;
   $("#newUserBtn").onclick = addLoginUser;
   $("#newUserPwd").addEventListener("keydown", e=>{ if(e.key === "Enter") addLoginUser(); });
+  // 启动：本地登录立即可用；云端账号列表在后台补齐（不阻塞登录框）
   initLogin();
-
+  if(currentUser){ cloudReady = true; cloudPull(); }
+  else setSyncState("☁️ 登录后自动同步");
+  cloudPullAccountsOnly().then(ok=>{
+    if(ok && !currentUser){ initLogin(); showLogin("云端账号已更新，请登录"); }
+  });
+  $("#syncBtn").onclick = async ()=>{
+    if(currentUser){ await cloudPull(); }
+    else{
+      const ok = await cloudPullAccountsOnly();
+      initLogin(); showLogin(ok ? "云端账号已更新，请登录" : "云端暂时不可用，请检查网络");
+    }
+  };
   render();
 </script>
 </body>
