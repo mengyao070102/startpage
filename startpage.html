@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>我的启动主页 · 待办清单</title>
-<!-- version: r8.1 · 2026-12-07 -->
+<!-- version: r8.2 · 2026-12-07 -->
 <style>
   :root{
     --accent:#3b82f6;
@@ -844,7 +844,7 @@
     <div class="tip">
       打开页面需先登录：账号由管理员在「👤 用户管理」里分配，首次默认管理员 <b>admin / 123456</b>，登录后请尽快改密码。<b>数据已放到云端共享，换设备打开同一网址、登录同一账号即可看到同一套清单</b>；浏览器本地只做缓存。侧栏底部「☁️ 同步」显示同步状态，点一下可手动重新拉取。<br/>
       任务「指派给」选择登录账号后，<b>普通用户只能看到指派给自己的任务</b>，管理员看全部；所有账号共享同一份云端清单，谁改了都会同步给其他人。任务行的 <b>📊 百分比</b> 可点开滑块调整完成进度（0-100%），勾选完成会自动设为 100%。<br/>
-      顶部搜索框可按<b>任务文字 / 执行人 / 活动 / 备注 / 版本名</b>过滤（Esc 或 × 清空）；删错任务别慌——删除后底部会出现「撤销」条，8 秒内可还原；底部「🧹 清除已完成」可一次性清理已完成任务（带确认）；「更多选项」里的截止日可用「今天 / 明天 / 下周」一键填入。<br/>
+      顶部搜索框可按<b>任务文字 / 执行人 / 活动 / 备注 / 版本名</b>过滤（Esc 或 × 清空）；删错任务别慌——删除后底部会出现「撤销」条，8 秒内可还原；底部「🧹 清除已完成」可一次性清理已完成任务（<b>只清理当前账号可见范围内的任务</b>，带确认）；「更多选项」里的截止日可用「今天 / 明天 / 下周」一键填入。<br/>
       添加时点开"更多选项"可选 <b>版本</b> / <b>活动</b>：选版本后任务会<b>归入该版本、显示在版本内</b>（可折叠、点名称重命名、🗑 删除版本会把任务移出）；选活动后同一批多行任务都带上 🏷 活动标签。<br/>
       点任务上的 ✏️ 可改文字 / 优先级 / 截止日 / 执行人 / 版本 / 活动 / 无需验证 / 是否活动 / 测试用例 / 备注；列表里的「👤 执行人」和「📝 备注」都可点开直接编辑（备注 Ctrl/⌘+回车 或 失焦保存，Esc 取消）；每条任务都带状态三态标签，<b>按类型显示不同文案</b>：<b>版本需求</b>显示灰色「测试用例未分配」（点一下即分配）→ 蓝色「测试用例编写中」→ 绿色「✓ 测试用例已完成」；<b>活动类任务</b>显示灰色「FT1未测」→ 蓝色「FT1测试中」→ 绿色「✓ FT1 已测」；点标签即可逐级流转，<b>整行底色同步区分</b>：未开始=浅灰底、进行中=<b>蓝底</b>（标题加粗）、已完成=绿底；点「无需验证」标签可切换，选中后整行置灰显示（置灰优先级最高）；<b>无需验证</b>和<b>已完成</b>的任务在每个版本内默认收起，显示在底部「▸ 展开无需验证 N 项」「▸ 展开已完成 N 项」按钮里，点一下才展开（展开状态会记住，并随备份搬运）。侧栏「📝 待办事项」是一个独立的轻量清单页：只填名称、点圆点完成、自动记录创建时间，适合随手记。<br/>
       侧栏「💡 验证TIPS」是验证流程小抄：点文字直接改、× 删除、＋ 新增，按住每行左侧的 ⠿ <b>可上下拖动调整顺序</b>（拖到哪行就在哪行插入，顺序会随备份搬运）。<br/>
@@ -915,7 +915,7 @@
     b.className = "syncBtn" + (cls ? " " + cls : "");
   }
   function snapshot(){
-    const o = { _app:"startpage", _v:"r8.1", _ts:Date.now() };
+    const o = { _app:"startpage", _v:"r8.2", _ts:Date.now() };
     SYNC_KEYS.forEach(k=>{ o[k] = localStorage.getItem(k); });
     return o;
   }
@@ -2110,10 +2110,12 @@
 
   // 清除已完成（带确认）
   $("#clearDoneBtn").onclick = ()=>{
-    const n = todos.filter(t=>t.done).length;
+    // 只清除当前账号可见的已完成任务：普通用户仅自己的，管理员全部
+    const visibleIds = new Set(visibleTodos().map(t=>t.id));
+    const n = todos.filter(t=>t.done && visibleIds.has(t.id)).length;
     if(!n){ alert("当前没有已完成的任务。"); return; }
     if(!confirm("确定删除全部 " + n + " 条已完成的任务？\n（建议先点「导出备份」留一份底）")) return;
-    todos = todos.filter(t=>!t.done); save(); render();
+    todos = todos.filter(t=>!(t.done && visibleIds.has(t.id))); save(); render();
   };
 
   // 右侧主区五视图统一切换：task / simple / tips / acct / users
@@ -2333,7 +2335,7 @@
   function backupExport(){
     const data = {
       _app: "startpage",
-      _v: "r8.1",
+      _v: "r8.2",
       todos: localStorage.getItem(KEY),
       versions: localStorage.getItem(KEY_V),
       tips: localStorage.getItem(TIPS_KEY),
