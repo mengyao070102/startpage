@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>我的启动主页 · 待办清单</title>
-<!-- version: r8.0 · 2026-11-26 -->
+<!-- version: r8.1 · 2026-12-07 -->
 <style>
   :root{
     --accent:#3b82f6;
@@ -915,7 +915,7 @@
     b.className = "syncBtn" + (cls ? " " + cls : "");
   }
   function snapshot(){
-    const o = { _app:"startpage", _v:"r8.0", _ts:Date.now() };
+    const o = { _app:"startpage", _v:"r8.1", _ts:Date.now() };
     SYNC_KEYS.forEach(k=>{ o[k] = localStorage.getItem(k); });
     return o;
   }
@@ -967,7 +967,26 @@
   }
   // 后台轮询：其他设备改了数据就自动拉取（正在编辑或有待上传内容时跳过，避免打断输入）
   async function cloudPoll(){
-    if(!cloud || !cloudReady || syncing || syncTimer || !currentUser) return;
+    if(!cloud || syncing || syncTimer) return;
+    // 未登录也要轮询：只同步账号列表，这样管理员在别的设备分配的账号能及时出现在登录页
+    if(!currentUser){
+      try{
+        const { data, error } = await cloud.database.from("startpage_data")
+          .select("payload").eq("owner_id", CLOUD_SLOT).maybeSingle();
+        if(error || !data || !data.payload) return;
+        const p = data.payload;
+        const cloudUsers = p["startpage_login_users_v1"];
+        if(cloudUsers && cloudUsers !== localStorage.getItem("startpage_login_users_v1")){
+          applyingCloud = true;
+          try{ localStorage.setItem("startpage_login_users_v1", cloudUsers); } finally{ applyingCloud = false; }
+          loginUsers = readLoginUsers() || loginUsers;
+          if(typeof fillAccountDatalist === "function") fillAccountDatalist();
+        }
+        if(p._ts > lastSyncAt) lastSyncAt = p._ts;
+      }catch(e){}
+      return;
+    }
+    if(!cloudReady) return;
     const ae = document.activeElement;
     if(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") && ae.id !== "qInp") return;
     if(typeof editingId !== "undefined" && editingId) return;
@@ -2314,7 +2333,7 @@
   function backupExport(){
     const data = {
       _app: "startpage",
-      _v: "r8.0",
+      _v: "r8.1",
       todos: localStorage.getItem(KEY),
       versions: localStorage.getItem(KEY_V),
       tips: localStorage.getItem(TIPS_KEY),
@@ -2498,18 +2517,24 @@
   $("#logoutBtn").onclick = doLogout;
   $("#newUserBtn").onclick = addLoginUser;
   $("#newUserPwd").addEventListener("keydown", e=>{ if(e.key === "Enter") addLoginUser(); });
-  // 启动：本地登录立即可用；云端账号列表在后台补齐（不阻塞登录框）
-  initLogin();
-  if(currentUser){ cloudReady = true; cloudPull(); }
-  else setSyncState("☁️ 登录后自动同步");
-  cloudPullAccountsOnly().then(ok=>{
-    if(ok && !currentUser){ initLogin(); showLogin("云端账号已更新，请登录"); }
-  });
+  // 启动：严格串行，避免本地默认账号与云端账号互相覆盖
+  // 1) 先完成本地登录初始化（此时 cloudReady=false，默认 admin 不会误上传）
+  // 2) 再拉云端账号列表覆盖本地（云端是账号的权威来源）
+  // 3) 用最终账号列表重建登录态；已登录则对齐全部业务数据
+  (async function bootstrap(){
+    await initLogin();
+    const ok = await cloudPullAccountsOnly();
+    if(ok) await initLogin();   // 云端账号已写入 localStorage，重建内存 loginUsers + currentUser
+    if(currentUser){ cloudReady = true; await cloudPull(); }
+    else setSyncState(ok ? "☁️ 账号已更新，请登录" : "☁️ 登录后自动同步");
+    render();
+  })();
   $("#syncBtn").onclick = async ()=>{
     if(currentUser){ await cloudPull(); }
     else{
       const ok = await cloudPullAccountsOnly();
-      initLogin(); showLogin(ok ? "云端账号已更新，请登录" : "云端暂时不可用，请检查网络");
+      await initLogin();
+      showLogin(ok ? "云端账号已更新，请登录" : "云端暂时不可用，请检查网络");
     }
   };
   render();
