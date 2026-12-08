@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>我的启动主页 · 待办清单</title>
-<!-- version: r8.2 · 2026-12-07 -->
+<!-- version: r8.4 · 2026-12-08 -->
 <style>
   :root{
     --accent:#3b82f6;
@@ -838,19 +838,19 @@
       </div>
       <div class="loginErr" id="userErr"></div>
       <ul class="userList" id="userList"></ul>
-      <div class="acctHint">管理员可分配账号、重置密码、删除用户；账号与数据都只保存在当前浏览器，不上传云端。</div>
+      <div class="acctHint">管理员可分配账号、重置密码、删除用户；账号列表随云端共享，换设备打开同一网址即可用新账号登录。</div>
     </div>
 
     <div class="tip">
       打开页面需先登录：账号由管理员在「👤 用户管理」里分配，首次默认管理员 <b>admin / 123456</b>，登录后请尽快改密码。<b>数据已放到云端共享，换设备打开同一网址、登录同一账号即可看到同一套清单</b>；浏览器本地只做缓存。侧栏底部「☁️ 同步」显示同步状态，点一下可手动重新拉取。<br/>
-      任务「指派给」选择登录账号后，<b>普通用户只能看到指派给自己的任务</b>，管理员看全部；所有账号共享同一份云端清单，谁改了都会同步给其他人。任务行的 <b>📊 百分比</b> 可点开滑块调整完成进度（0-100%），勾选完成会自动设为 100%。<br/>
+      任务「指派给」选择登录账号后，<b>普通用户只能查看和操作指派给自己的任务</b>（勾选完成、进度、备注、状态、删除等都已按账号拦截），管理员看全部且权限最高；所有账号共享同一份云端清单，谁改了都会同步给其他人。<b>改派执行人、新建/重命名/删除版本、账号管理、用户管理、导入备份仅管理员可用</b>。任务行的 <b>📊 百分比</b> 可点开滑块调整完成进度（0-100%），勾选完成会自动设为 100%。<br/>
       顶部搜索框可按<b>任务文字 / 执行人 / 活动 / 备注 / 版本名</b>过滤（Esc 或 × 清空）；删错任务别慌——删除后底部会出现「撤销」条，8 秒内可还原；底部「🧹 清除已完成」可一次性清理已完成任务（<b>只清理当前账号可见范围内的任务</b>，带确认）；「更多选项」里的截止日可用「今天 / 明天 / 下周」一键填入。<br/>
       添加时点开"更多选项"可选 <b>版本</b> / <b>活动</b>：选版本后任务会<b>归入该版本、显示在版本内</b>（可折叠、点名称重命名、🗑 删除版本会把任务移出）；选活动后同一批多行任务都带上 🏷 活动标签。<br/>
       点任务上的 ✏️ 可改文字 / 优先级 / 截止日 / 执行人 / 版本 / 活动 / 无需验证 / 是否活动 / 测试用例 / 备注；列表里的「👤 执行人」和「📝 备注」都可点开直接编辑（备注 Ctrl/⌘+回车 或 失焦保存，Esc 取消）；每条任务都带状态三态标签，<b>按类型显示不同文案</b>：<b>版本需求</b>显示灰色「测试用例未分配」（点一下即分配）→ 蓝色「测试用例编写中」→ 绿色「✓ 测试用例已完成」；<b>活动类任务</b>显示灰色「FT1未测」→ 蓝色「FT1测试中」→ 绿色「✓ FT1 已测」；点标签即可逐级流转，<b>整行底色同步区分</b>：未开始=浅灰底、进行中=<b>蓝底</b>（标题加粗）、已完成=绿底；点「无需验证」标签可切换，选中后整行置灰显示（置灰优先级最高）；<b>无需验证</b>和<b>已完成</b>的任务在每个版本内默认收起，显示在底部「▸ 展开无需验证 N 项」「▸ 展开已完成 N 项」按钮里，点一下才展开（展开状态会记住，并随备份搬运）。侧栏「📝 待办事项」是一个独立的轻量清单页：只填名称、点圆点完成、自动记录创建时间，适合随手记。<br/>
       侧栏「💡 验证TIPS」是验证流程小抄：点文字直接改、× 删除、＋ 新增，按住每行左侧的 ⠿ <b>可上下拖动调整顺序</b>（拖到哪行就在哪行插入，顺序会随备份搬运）。<br/>
-      侧栏星期右侧的「🔐 账号管理」进入独立页面：可新增名称 / 账号 / 密码 / 备注，支持修改、删除、密码显示切换；内容只存本机，并随底部「导出/导入备份」一起搬运。<br/>
+      侧栏星期右侧的「🔐 账号管理」<b>仅管理员可见</b>：可新增名称 / 账号 / 密码 / 备注，支持修改、删除、密码显示切换；内容随云端与备份一起搬运。<br/>
       侧栏「分类 → 活动」筛选的是所有标记为「是否活动」的任务（与"活动名称"文本无关）；"活动名称"只用于列表上的 🏷 标签显示。<br/>
-      ☁️ 云端共享：任务 / 版本 / TIPS / 待办事项 / 链接 / 账号管理 / 登录账号都存一份在云端，任意设备打开同一网址自动同步。首次在某设备打开时，页面会先把该设备本机旧数据上传到云端作为初始内容；之后以云端为准。断网时仍可在本机继续用，恢复网络后点「☁️ 重新同步」即可。
+      ☁️ 云端共享：任务 / 版本 / TIPS / 待办事项 / 链接 / 账号管理 / 登录账号都存一份在云端，任意设备打开同一网址后每 5 秒自动对齐（切回页面也会立即同步）。首次在某设备打开时，页面会先把该设备本机旧数据上传到云端作为初始内容；之后以云端为准。断网时仍可在本机继续用，恢复网络后点「☁️ 重新同步」即可。
     </div>
 
     <div class="undoBar" id="undoBar" style="display:none">
@@ -863,7 +863,7 @@
       <button id="impBtn" class="bbtn" title="从导出的 JSON 文件恢复全部数据">⬆ 导入备份</button>
       <input type="file" id="impFile" accept="application/json,.json" style="display:none" />
       <button id="clearDoneBtn" class="bbtn" title="一次性删除所有已完成的任务">🧹 清除已完成</button>
-      <span class="btip">换网址/设备后用「导入备份」可保留数据</span>
+      <span class="btip">普通用户导出仅含自己的任务；「导入备份」仅管理员可用</span>
       <span class="verBadge" id="verBadge" title="当前页面版本（看不到最新版本号说明浏览器还在用缓存，请 Ctrl+F5 强刷）">—</span>
     </div>
   </main>
@@ -908,6 +908,12 @@
   const CLOUD_SLOT = "shared";
   let syncTimer = null, syncing = false, lastSyncAt = 0, cloudReady = false;
 
+  // 登录态：提前声明，供权限判断与各视图在初始化阶段安全读取
+  const LOGIN_USERS_KEY = "startpage_login_users_v1";
+  const LOGIN_SESSION_KEY = "startpage_login_session_v1";
+  let loginUsers = [];
+  let currentUser = null;
+
   function setSyncState(text, cls){
     const b = document.getElementById("syncBtn");
     if(!b) return;
@@ -915,7 +921,7 @@
     b.className = "syncBtn" + (cls ? " " + cls : "");
   }
   function snapshot(){
-    const o = { _app:"startpage", _v:"r8.2", _ts:Date.now() };
+    const o = { _app:"startpage", _v:"r8.4", _ts:Date.now() };
     SYNC_KEYS.forEach(k=>{ o[k] = localStorage.getItem(k); });
     return o;
   }
@@ -948,11 +954,12 @@
     setSyncState("☁️ 正在上传…", "saving");
     try{
       const payload = snapshot();
-      const { error } = await cloud.database.from("startpage_data").upsert({
+      // 用数据库返回的 updated_at 作为同步水位，避免各设备本机时钟不一致导致互相忽略更新
+      const { data, error } = await cloud.database.from("startpage_data").upsert({
         owner_id: CLOUD_SLOT, payload, owner_name: "共享清单", updated_at: new Date().toISOString()
-      }, { onConflict: "owner_id" });
+      }, { onConflict: "owner_id" }).select("updated_at");
       if(error) throw error;
-      lastSyncAt = payload._ts;
+      lastSyncAt = Date.parse(data && data[0] && data[0].updated_at) || Date.now();
       setSyncState("☁️ 已同步 " + new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}));
     }catch(e){
       console.warn("云端上传失败", e);
@@ -972,7 +979,7 @@
     if(!currentUser){
       try{
         const { data, error } = await cloud.database.from("startpage_data")
-          .select("payload").eq("owner_id", CLOUD_SLOT).maybeSingle();
+          .select("payload, updated_at").eq("owner_id", CLOUD_SLOT).maybeSingle();
         if(error || !data || !data.payload) return;
         const p = data.payload;
         const cloudUsers = p["startpage_login_users_v1"];
@@ -982,28 +989,31 @@
           loginUsers = readLoginUsers() || loginUsers;
           if(typeof fillAccountDatalist === "function") fillAccountDatalist();
         }
-        if(p._ts > lastSyncAt) lastSyncAt = p._ts;
+        const ts = Date.parse(data.updated_at) || 0;
+        if(ts > lastSyncAt) lastSyncAt = ts;
       }catch(e){}
       return;
     }
     if(!cloudReady) return;
-    const ae = document.activeElement;
-    if(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") && ae.id !== "qInp") return;
+    // 仅正在行内编辑时跳过；普通输入框（如任务输入框）保持聚焦也要继续同步，否则另一端永远拉不到更新
     if(typeof editingId !== "undefined" && editingId) return;
     if(typeof editingSimpleId !== "undefined" && editingSimpleId) return;
     if(typeof editingAccountId !== "undefined" && editingAccountId) return;
     try{
       const { data, error } = await cloud.database.from("startpage_data")
-        .select("payload").eq("owner_id", CLOUD_SLOT).maybeSingle();
+        .select("payload, updated_at").eq("owner_id", CLOUD_SLOT).maybeSingle();
       if(error) return;
       const p = data && data.payload;
-      if(!p || !(p._ts > lastSyncAt)) return;
+      const ts = Date.parse(data && data.updated_at) || 0;
+      if(!p || !(ts > lastSyncAt)) return;
       applyPayload(p); reloadFromStorage();
-      lastSyncAt = p._ts || Date.now();
+      lastSyncAt = ts;
       setSyncState("☁️ 已同步 " + new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}));
     }catch(e){ /* 轮询失败静默，下次再来 */ }
   }
-  setInterval(cloudPoll, 10000);
+  setInterval(cloudPoll, 5000);
+  // 切回标签页立即对齐一次，减少"看起来没同步"的等待
+  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) cloudPoll(); });
   // 新设备首次打开时，先只拉账号列表（不覆盖业务数据），否则云端分配的账号在本机登录不了
   async function cloudPullAccountsOnly(){
     if(!cloud) return false;
@@ -1029,7 +1039,7 @@
       if(error) throw error;
       if(data && data.payload && applyPayload(data.payload)){
         reloadFromStorage();
-        lastSyncAt = data.payload._ts || Date.now();
+        lastSyncAt = Date.parse(data.updated_at) || Date.now();
         setSyncState("☁️ 已同步 " + new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}));
       }else{
         // 云端还没有数据：把当前浏览器里的数据作为初始内容上传
@@ -1113,11 +1123,13 @@
     localStorage.setItem(KEY_V, JSON.stringify(versions));
   }
   function createVersion(name){
+    if(!requireAdmin("新建版本")) return "";
     const id = uid();
     versions.push({ id, name:name||"未命名版本", collapsed:false });
     saveV(); return id;
   }
   function deleteVersion(id){
+    if(!requireAdmin("删除版本")) return;
     versions = versions.filter(x=>x.id!==id);
     todos.forEach(t=>{ if(t.gid===id) t.gid=""; });
     saveV(); save();
@@ -1134,6 +1146,7 @@
     return (raw||"").split(/\r?\n/).map(s=>s.trim()).filter(s=>s.length>0);
   }
   function addTasks(raw, pri, due, who, gid, activity, noverify, isAct, note){
+    if(!currentUser){ showLogin("请先登录后再添加任务"); return; }
     const items = splitTasks(raw);
     if(!items.length) return;
     const now = Date.now();
@@ -1153,13 +1166,14 @@
     save(); render();
   }
   function toggle(id){
-    const t = todos.find(x=>x.id===id); if(!t) return;
+    const t = todos.find(x=>x.id===id); if(!t || !guardTask(t, "勾选完成")) return;
     t.done = !t.done;
     t.progress = t.done ? 100 : 0;    // 勾完成=100%，取消勾选=0%
     save(); render();
   }
   function remove(id){
     const idx = todos.findIndex(x=>x.id===id); if(idx < 0) return;
+    if(!guardTask(todos[idx], "删除")) return;
     const t = todos.splice(idx, 1)[0]; save(); render();
     undoStack.push({ t, idx });        // 可撤销
     showUndo();
@@ -1179,14 +1193,19 @@
   }
   function undoDelete(){
     const last = undoStack.pop(); if(!last) return;
+    if(!guardTask(last.t, "撤销删除")) return;
     todos.splice(Math.min(last.idx, todos.length), 0, last.t);
     save(); render();
     if(undoStack.length) showUndo(); else $("#undoBar").style.display = "none";
   }
-  function startEdit(id){ editingId = id; render(); }
+  function startEdit(id){
+    const t = todos.find(x=>x.id===id);
+    if(!t || !guardTask(t, "编辑")) return;
+    editingId = id; render();
+  }
   function cancelEdit(){ editingId = null; render(); }
   function saveEdit(id, text, due, who, gid, activity, noverify, isAct, note, ft1Tested, progress){
-    const t = todos.find(x=>x.id===id); if(!t) return;
+    const t = todos.find(x=>x.id===id); if(!t || !guardTask(t, "保存编辑")) return;
     const v = (text||"").trim();
     if(!v){ cancelEdit(); return; }
     t.text = v; t.pri = editPri; t.due = due||"";
@@ -1332,10 +1351,10 @@
       el.textContent = t.who ? "👤 " + t.who : "＋ 指派";
     };
     paint();
-    el.style.cursor = "pointer";
-    el.title = "点击编辑指派账号";
+    el.style.cursor = isAdmin() ? "pointer" : "default";
+    el.title = isAdmin() ? "点击编辑指派账号" : "仅管理员可改派任务";
     el.onclick = ()=>{
-      if(currentUser && currentUser.role !== "admin"){ el.title = "普通用户只能编辑指派给自己的任务"; return; }
+      if(!requireAdmin("改派执行人")) return;
       const inp = document.createElement("input");
       inp.type = "text"; inp.value = t.who || ""; inp.maxLength = 20;
       inp.setAttribute("list", "accountOptions");
@@ -1364,6 +1383,7 @@
     };
     paint();
     el.onclick = ()=>{
+      if(!guardTask(t, "调整进度")) return;
       const wrap = document.createElement("span"); wrap.className = "progEdit";
       const r = document.createElement("input"); r.type = "range"; r.min = "0"; r.max = "100"; r.step = "5";
       r.value = typeof t.progress === "number" ? t.progress : 0;
@@ -1390,6 +1410,7 @@
     paint();
     el.style.cursor = "pointer";
     el.onclick = ()=>{
+      if(!guardTask(t, "编辑备注")) return;
       const ta = document.createElement("textarea");
       ta.className = "noteEdit"; ta.value = t.note || ""; ta.maxLength = 500; ta.rows = 2;
       el.replaceWith(ta); ta.focus(); ta.select();
@@ -1484,7 +1505,7 @@
       ia.className = "pill isAct" + (t.isAct ? " on" : "");
       ia.textContent = "🎯 活动";
       ia.title = "点击切换是否标记为活动任务";
-      ia.onclick = ()=>{ t.isAct = !t.isAct; save(); render(); };
+      ia.onclick = ()=>{ if(!guardTask(t, "切换活动标记")) return; t.isAct = !t.isAct; save(); render(); };
       meta.appendChild(ia);
     }
     // 状态三态标签：始终显示，点击流转（内部沿用 ft1Tested 字段，数据兼容）
@@ -1496,6 +1517,7 @@
     f1.textContent = st.txt;
     f1.title = stateTip(t);
     f1.onclick = ()=>{
+      if(!guardTask(t, "切换状态")) return;
       if(!t.assigned){ t.assigned = true; }        // 未分配 → 点一下开始（自动标记已分配）
       else { t.ft1Tested = !t.ft1Tested; }          // 已分配 → 切换 进行中 / 已完成
       save(); render();
@@ -1506,13 +1528,13 @@
     as.className = "pill assign" + (t.assigned ? " on" : "");
     as.textContent = t.assigned ? "已分配" : "分配";
     as.title = "点击切换是否已分配";
-    as.onclick = ()=>{ t.assigned = !t.assigned; save(); render(); };
+    as.onclick = ()=>{ if(!guardTask(t, "切换分配状态")) return; t.assigned = !t.assigned; save(); render(); };
     meta.appendChild(as);
     const nv = document.createElement("span");
     nv.className = "pill noverify" + (t.noverify ? " on" : "");
     nv.textContent = t.noverify ? "✓ 无需验证" : "无需验证";
     nv.title = "点击切换是否需要验证";
-    nv.onclick = ()=>{ t.noverify = !t.noverify; save(); render(); };
+    nv.onclick = ()=>{ if(!guardTask(t, "切换无需验证")) return; t.noverify = !t.noverify; save(); render(); };
     meta.appendChild(nv);
     meta.appendChild(makeNoteControl(t));
     body.append(txt, meta);
@@ -1575,8 +1597,8 @@
     caret.onclick = ()=>{ v.collapsed = !v.collapsed; saveV(); render(); };
     const name = document.createElement("span"); name.className = "verName";
     name.textContent = "📦 " + v.name;
-    name.title = "点击重命名版本";
-    name.onclick = ()=>editVersionName(v, name);
+    name.title = isAdmin() ? "点击重命名版本" : "仅管理员可重命名版本";
+    name.onclick = ()=>{ if(requireAdmin("重命名版本")) editVersionName(v, name); };
     const nvCount = tasks.filter(t=>!t.done && t.noverify).length;
     const doneCount = tasks.filter(t=>t.done).length;
     const count = document.createElement("span"); count.className = "verCount";
@@ -1585,9 +1607,12 @@
     if(doneCount) cntTxt += " · 已完成 " + doneCount;
     count.textContent = cntTxt;
     const vedit = document.createElement("button"); vedit.className = "verBtn"; vedit.textContent = "✏️"; vedit.title = "重命名版本";
-    vedit.onclick = ()=>editVersionName(v, name);
-    const vdel = document.createElement("button"); vdel.className = "verBtn"; vdel.textContent = "🗑"; vdel.title = "删除版本（任务移出列表，不删除）";
-    vdel.onclick = ()=>{ if(confirm("删除版本「"+v.name+"」？\n版本内的任务会移出到列表（不会被删除）。")) deleteVersion(v.id); };
+    vedit.onclick = ()=>{ if(requireAdmin("重命名版本")) editVersionName(v, name); };
+    const vdel = document.createElement("button"); vdel.className = "verBtn"; vdel.textContent = "🗑"; vdel.title = isAdmin() ? "删除版本（任务移出列表，不删除）" : "仅管理员可删除版本";
+    vdel.onclick = ()=>{
+      if(!requireAdmin("删除版本")) return;
+      if(confirm("删除版本「"+v.name+"」？\n版本内的任务会移出到列表（不会被删除）。")) deleteVersion(v.id);
+    };
     head.append(caret, name, count, vedit, vdel);
     block.appendChild(head);
     if(!v.collapsed){
@@ -1606,6 +1631,7 @@
 
   // 版本名称内联编辑
   function editVersionName(v, nameEl){
+    if(!requireAdmin("重命名版本")) return;
     const inp = document.createElement("input");
     inp.type = "text"; inp.value = v.name; inp.maxLength = 40;
     inp.style.cssText = "border:1px solid var(--accent);outline:none;font-size:14px;font-weight:800;background:#fff;color:var(--ink);border-radius:8px;padding:3px 8px;min-width:120px;flex:1";
@@ -1786,6 +1812,7 @@
     return [];
   }
   function saveAccounts(){
+    if(!requireAdmin("修改账号管理")) return;
     try{ localStorage.setItem(ACCOUNT_KEY, JSON.stringify(accounts)); }
     catch(e){ alert("保存失败：本机存储空间可能已满"); }
   }
@@ -1883,6 +1910,7 @@
       : "—";
   }
   function addAccount(){
+    if(!requireAdmin("添加账号")) return;
     const ni = $("#acName"), ui = $("#acUser"), pi = $("#acPwd"), ti = $("#acNote");
     const name = (ni.value||"").trim();
     if(!name){ alert("请先填写名称"); ni.focus(); return; }
@@ -1946,7 +1974,9 @@
     sel.innerHTML = "";
     const none = document.createElement("option"); none.value="__none__"; none.textContent="无（不归入版本）"; sel.appendChild(none);
     versions.forEach(v=>{ const o=document.createElement("option"); o.value=v.id; o.textContent=v.name; sel.appendChild(o); });
-    const nw = document.createElement("option"); nw.value="__new__"; nw.textContent="＋ 新建版本…"; sel.appendChild(nw);
+    if(isAdmin()){
+      const nw = document.createElement("option"); nw.value="__new__"; nw.textContent="＋ 新建版本…"; sel.appendChild(nw);
+    }
     if(cur && [...sel.options].some(o=>o.value===cur)) sel.value = cur; else sel.value = "__none__";
   }
   $("#addBtn").onclick = doAdd;
@@ -2110,6 +2140,7 @@
 
   // 清除已完成（带确认）
   $("#clearDoneBtn").onclick = ()=>{
+    if(!currentUser){ showLogin("请先登录"); return; }
     // 只清除当前账号可见的已完成任务：普通用户仅自己的，管理员全部
     const visibleIds = new Set(visibleTodos().map(t=>t.id));
     const n = todos.filter(t=>t.done && visibleIds.has(t.id)).length;
@@ -2121,7 +2152,7 @@
   // 右侧主区五视图统一切换：task / simple / tips / acct / users
   const mainEl = document.querySelector(".main");
   function setView(v){
-    if(v === "users" && !(currentUser && currentUser.role === "admin")) v = "task";
+    if((v === "users" || v === "acct") && !isAdmin()) v = "task";
     if(v !== "simple") editingSimpleId = null;   // 离开待办事项页时丢弃未保存的编辑态
     if(v !== "acct")   editingAccountId = null;  // 离开账号管理页时丢弃未保存的编辑态
     mainEl.classList.toggle("simpleMode", v === "simple");
@@ -2333,17 +2364,26 @@
 
   // 备份：导出 / 导入（localStorage 按网址隔离，换网址/设备后可用导入保留数据）
   function backupExport(){
+    // 普通用户只导出自己的任务，且不导出账号密码数据；管理员导出全量
+    let todosRaw = localStorage.getItem(KEY);
+    if(!isAdmin() && currentUser){
+      try{
+        const arr = JSON.parse(todosRaw || "[]");
+        todosRaw = JSON.stringify(Array.isArray(arr) ? arr.filter(isMine) : []);
+      }catch(e){ todosRaw = "[]"; }
+    }
     const data = {
       _app: "startpage",
-      _v: "r8.2",
-      todos: localStorage.getItem(KEY),
+      _v: "r8.4",
+      _scope: isAdmin() ? "admin-all" : "self-only",
+      todos: todosRaw,
       versions: localStorage.getItem(KEY_V),
       tips: localStorage.getItem(TIPS_KEY),
       nvOpen: localStorage.getItem(NV_KEY),
       links: localStorage.getItem(LINKS_KEY),
       simple: localStorage.getItem(SIMPLE_KEY),
-      accounts: localStorage.getItem(ACCOUNT_KEY),
-      loginUsers: localStorage.getItem(LOGIN_USERS_KEY)
+      accounts: isAdmin() ? localStorage.getItem(ACCOUNT_KEY) : null,
+      loginUsers: isAdmin() ? localStorage.getItem(LOGIN_USERS_KEY) : null
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -2355,6 +2395,7 @@
     URL.revokeObjectURL(url);
   }
   function backupImport(file){
+    if(!requireAdmin("导入备份")) return;   // 导入会覆盖全量数据，普通用户不可操作
     const r = new FileReader();
     r.onload = ()=>{
       try{
@@ -2386,18 +2427,28 @@
   $("#impFile").onchange = e=>{ if(e.target.files && e.target.files[0]) backupImport(e.target.files[0]); e.target.value = ""; };
 
   /* ========== 本机账号登录（管理员分配账号密码，不依赖云服务） ========== */
-  const LOGIN_USERS_KEY = "startpage_login_users_v1";
-  const LOGIN_SESSION_KEY = "startpage_login_session_v1";
-  let loginUsers = [];
-  let currentUser = null;
-
-  // 普通用户只看指派给自己的任务；管理员看全部
+  // ===== 权限：普通用户只查看/操作指派给自己的任务；admin 拥有最高权限 =====
+  function isAdmin(){ return !!(currentUser && currentUser.role === "admin"); }
+  function isMine(t){
+    if(!currentUser) return false;
+    const me = (currentUser.username || "").toLowerCase();
+    return !!me && (t && (t.who || "").toLowerCase() === me);
+  }
   function visibleTodos(){
-    if(currentUser && currentUser.role !== "admin"){
-      const me = (currentUser.username || "").toLowerCase();
-      return todos.filter(t=>(t.who || "").toLowerCase() === me);
-    }
+    if(!currentUser) return [];                       // 未登录不展示任何任务
+    if(currentUser.role !== "admin") return todos.filter(isMine);
     return todos;
+  }
+  // 所有任务写操作统一过闸：未登录 / 非本人任务一律拒绝，防止绕过列表过滤误改他人任务
+  function canManageTask(t){ return isAdmin() || (!!currentUser && isMine(t)); }
+  function guardTask(t, what){
+    if(!currentUser){ showLogin("请先登录后再操作任务"); return false; }
+    if(!canManageTask(t)){ alert("只能操作指派给你的任务" + (what ? "（" + what + "）" : "")); return false; }
+    return true;
+  }
+  function requireAdmin(what){
+    if(!isAdmin()){ alert((what || "该功能") + "仅管理员可用"); return false; }
+    return true;
   }
   function fillAccountDatalist(){
     const dl = $("#accountOptions"); if(!dl) return;
@@ -2434,9 +2485,15 @@
   function updateUserUI(){
     const on = !!currentUser;
     $("#userBar").hidden = !on;
-    $("#curUser").textContent = on ? ((currentUser.role === "admin" ? "👑 " : "👤 ") + currentUser.username) : "";
-    $("#navUsers").hidden = !(on && currentUser.role === "admin");
+    $("#curUser").textContent = on
+      ? ((isAdmin() ? "👑 " : "👤 ") + currentUser.username + (isAdmin() ? "（全部任务）" : "（仅本人任务）"))
+      : "";
+    $("#navUsers").hidden = !(on && isAdmin());
+    $("#acctBtn").hidden = !(on && isAdmin());   // 账号管理含密码，仅管理员可见
+    $("#impBtn").hidden = !(on && isAdmin());   // 导入会覆盖全量数据，仅管理员可用
     if(!on && mainEl.classList.contains("userMode")) setView("task");
+    if(!isAdmin() && mainEl.classList.contains("acctMode")) setView("task");
+    if(isAdmin()){ renderAccounts(); renderUsers(); }
   }
   async function initLogin(){
     $("#loginBtn").disabled = true;
@@ -2458,8 +2515,17 @@
     if($("#loginBtn").disabled) return;
     const name = $("#loginUser").value.trim().toLowerCase();
     const pwd = $("#loginPwd").value;
-    const rec = loginUsers.find(u=>u.username.toLowerCase()===name);
-    if(!rec || await hashPwd(pwd, rec.salt) !== rec.hash){ setLoginMsg("账号或密码不正确"); return; }
+    let rec = loginUsers.find(u=>u.username.toLowerCase()===name);
+    // 本机还没有这个账号时，先实时拉一次云端账号再试，避免新分配账号在已打开的旧页面上登录不了
+    if(!rec){
+      const ok = await cloudPullAccountsOnly();
+      if(ok){
+        loginUsers = readLoginUsers() || loginUsers;
+        fillAccountDatalist();
+        rec = loginUsers.find(u=>u.username.toLowerCase()===name);
+      }
+    }
+    if(!rec || await hashPwd(pwd, rec.salt) !== rec.hash){ setLoginMsg("账号或密码不正确（已刷新云端账号）"); return; }
     currentUser = rec;
     localStorage.setItem(LOGIN_SESSION_KEY, rec.id);
     $("#loginPwd").value = "";
@@ -2502,6 +2568,7 @@
     if(!$("#userErr").textContent) $("#userErr").textContent = "共 " + loginUsers.length + " 个账号";
   }
   async function addLoginUser(){
+    if(!requireAdmin("分配账号")) return;
     const name = $("#newUserName").value.trim();
     const pwd = $("#newUserPwd").value;
     if(!/^[A-Za-z0-9_.-]{3,30}$/.test(name)){ $("#userErr").textContent = "账号需 3-30 位字母/数字/_.-"; return; }
