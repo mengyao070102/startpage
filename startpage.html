@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>我的启动主页 · 待办清单</title>
-<!-- version: r8.6 · 2026-12-09 -->
+<!-- version: r8.7 · 2026-12-09 -->
 <!-- GitHub Pages 兼容：旧域名因云服务 CORS 限制无法云同步，自动跳转到云同步地址并携带本地业务数据 -->
 <script>
 (function(){
@@ -448,6 +448,8 @@
   .pill.due.over{background:#ffe9ec;color:var(--p-high)}
   .pill.who{background:#eef0ff;color:#6b6bd6}
   .pill.who.empty{background:transparent;color:var(--muted);border:1px dashed #cfc6d6;padding:4px 8px}
+  .pill.writer{background:#fff1e6;color:#c2691f}
+  .pill.writer.empty{background:transparent;color:var(--muted);border:1px dashed #cfc6d6;padding:4px 8px}
   .pill.prog{background:#eaf6ee;color:#3b8a5b;cursor:pointer;user-select:none}
   .pill.prog:hover{background:#d8f0e2}
   .pill.prog.zero{background:transparent;color:var(--muted);border:1px dashed #cfc6d6;padding:4px 8px}
@@ -712,6 +714,8 @@
       <button class="navItem on" data-c="all">全部</button>
       <button class="navItem" data-c="activity">活动</button>
       <button class="navItem" data-c="version">版本</button>
+      <button class="navItem" data-c="writer">✍️ 用例编写</button>
+      <button class="navItem" data-c="exec">🧪 执行</button>
       <div class="navTitle">链接</div>
       <div class="navLinks" id="navLinks"></div>
 
@@ -761,9 +765,13 @@
       </div>
     </div>
     <div class="moreRow">
-      <span class="lbl">指派给</span>
-      <input type="text" id="whoInp" list="accountOptions" maxlength="20" placeholder="选择账号，或输入执行人" style="border:none;outline:none;font-size:13px;padding:7px 10px;border-radius:10px;background:var(--bg1);color:var(--ink);flex:1;min-width:0" />
+      <span class="lbl">执行人</span>
+      <input type="text" id="whoInp" list="accountOptions" maxlength="60" placeholder="选择账号，或输入执行人（多个用顿号分隔）" style="border:none;outline:none;font-size:13px;padding:7px 10px;border-radius:10px;background:var(--bg1);color:var(--ink);flex:1;min-width:0" />
       <datalist id="accountOptions"></datalist>
+    </div>
+    <div class="moreRow">
+      <span class="lbl">用例编写人</span>
+      <input type="text" id="writerInp" list="accountOptions" maxlength="60" placeholder="可与执行人相同或不同（多个用顿号分隔）" style="border:none;outline:none;font-size:13px;padding:7px 10px;border-radius:10px;background:var(--bg1);color:var(--ink);flex:1;min-width:0" />
     </div>
     <div class="moreRow">
       <span class="lbl">版本</span>
@@ -874,12 +882,13 @@
     <div class="tip">
       打开页面需先登录：账号由管理员在「👤 用户管理」里分配，首次默认管理员 <b>admin / 123456</b>，登录后请尽快改密码。<b>数据已放到云端共享，换设备打开同一网址、登录同一账号即可看到同一套清单</b>；浏览器本地只做缓存。侧栏底部「☁️ 同步」显示同步状态，点一下可手动重新拉取。<br/>
       任务「指派给」选择登录账号后，<b>普通用户只能查看和操作指派给自己的任务</b>（勾选完成、进度、备注、状态、删除等都已按账号拦截），管理员看全部且权限最高；所有账号共享同一份云端清单，谁改了都会同步给其他人。<b>改派执行人、新建/重命名/删除版本、账号管理、用户管理、导入备份仅管理员可用</b>。任务行的 <b>📊 百分比</b> 可点开滑块调整完成进度（0-100%），勾选完成会自动设为 100%。<br/>
-      顶部搜索框可按<b>任务文字 / 执行人 / 活动 / 备注 / 版本名</b>过滤（Esc 或 × 清空）；删错任务别慌——删除后底部会出现「撤销」条，8 秒内可还原；底部「🧹 清除已完成」可一次性清理已完成任务（<b>只清理当前账号可见范围内的任务</b>，带确认）；「更多选项」里的截止日可用「今天 / 明天 / 下周」一键填入。<br/>
+      顶部搜索框可按<b>任务文字 / 执行人 / 编写人 / 活动 / 备注 / 版本名</b>过滤（Esc 或 × 清空）；删错任务别慌——删除后底部会出现「撤销」条，8 秒内可还原；底部「🧹 清除已完成」可一次性清理已完成任务（<b>只清理当前账号可见范围内的任务</b>，带确认）；「更多选项」里的截止日可用「今天 / 明天 / 下周」一键填入。<br/>
       添加时点开"更多选项"可选 <b>版本</b> / <b>活动</b>：选版本后任务会<b>归入该版本、显示在版本内</b>（可折叠、点名称重命名、🗑 删除版本会把任务移出）；选活动后同一批多行任务都带上 🏷 活动标签。<br/>
       点任务上的 ✏️ 可改文字 / 优先级 / 截止日 / 执行人 / 版本 / 活动 / 无需验证 / 是否活动 / 测试用例 / 备注；列表里的「👤 执行人」和「📝 备注」都可点开直接编辑（备注 Ctrl/⌘+回车 或 失焦保存，Esc 取消）；每条任务都带状态三态标签，<b>按类型显示不同文案</b>：<b>版本需求</b>显示灰色「测试用例未分配」（点一下即分配）→ 蓝色「测试用例编写中」→ 绿色「✓ 测试用例已完成」；<b>活动类任务</b>显示灰色「FT1未测」→ 蓝色「FT1测试中」→ 绿色「✓ FT1 已测」；点标签即可逐级流转，<b>整行底色同步区分</b>：未开始=浅灰底、进行中=<b>蓝底</b>（标题加粗）、已完成=绿底；点「无需验证」标签可切换，选中后整行置灰显示（置灰优先级最高）；<b>无需验证</b>和<b>已完成</b>的任务在每个版本内默认收起，显示在底部「▸ 展开无需验证 N 项」「▸ 展开已完成 N 项」按钮里，点一下才展开（展开状态会记住，并随备份搬运）。侧栏「📝 待办事项」是一个独立的轻量清单页：只填名称、点圆点完成、自动记录创建时间，适合随手记。<br/>
       侧栏「💡 验证TIPS」是验证流程小抄：点文字直接改、× 删除、＋ 新增，按住每行左侧的 ⠿ <b>可上下拖动调整顺序</b>（拖到哪行就在哪行插入，顺序会随备份搬运）。<br/>
       侧栏星期右侧的「🔐 账号管理」<b>仅管理员可见</b>：可新增名称 / 账号 / 密码 / 备注，支持修改、删除、密码显示切换；内容随云端与备份一起搬运。<br/>
       侧栏「分类 → 活动」筛选的是所有标记为「是否活动」的任务（与"活动名称"文本无关）；"活动名称"只用于列表上的 🏷 标签显示。<br/>
+      <b>角色分工：</b>每条任务可分别指定「执行人 👤」和「用例编写人 ✍️」，两者<b>可以是同一人也可以是不同人</b>，都可填多个（顿号分隔）。侧栏「✍️ 用例编写 / 🧪 执行」两个分类按角色筛选：普通用户各自只看指派给自己的那一类任务（若一人兼两职，则两类都能看到且互不重复），管理员看全部。列表行同时显示 👤 执行人与 ✍️ 编写人标签，仅管理员可点开改派。<br/>
       ☁️ 云端共享：任务 / 版本 / TIPS / 待办事项 / 链接 / 账号管理 / 登录账号都存一份在云端，任意设备打开同一网址后每 5 秒自动对齐（切回页面也会立即同步）。首次在某设备打开时，页面会先把该设备本机旧数据上传到云端作为初始内容；之后以云端为准。断网时仍可在本机继续用，恢复网络后点「☁️ 重新同步」即可。
     </div>
 
@@ -951,7 +960,7 @@
     b.className = "syncBtn" + (cls ? " " + cls : "");
   }
   function snapshot(){
-    const o = { _app:"startpage", _v:"r8.6", _ts:Date.now() };
+    const o = { _app:"startpage", _v:"r8.7", _ts:Date.now() };
     SYNC_KEYS.forEach(k=>{ o[k] = localStorage.getItem(k); });
     return o;
   }
@@ -1114,6 +1123,8 @@
   function normTask(t){
     if(typeof t.progress !== "number" || isNaN(t.progress)) t.progress = t.done ? 100 : 0;
     t.progress = Math.max(0, Math.min(100, Math.round(t.progress)));
+    // 用例编写人（与执行人 who 分开）：支持多人，用顿号/逗号分隔
+    if(typeof t.writer !== "string") t.writer = "";
     // 测试状态（版本需求用）：untested 未提测 / testing 测试中 / done 测试完成
     if(t.testState !== "testing" && t.testState !== "done") t.testState = "untested";
     // 每人测试进度：{ 名字: 0-100 }
@@ -1142,6 +1153,7 @@
           pri: t.pri || "中",
           due: t.due || "",
           who: t.who || "",
+          writer: t.writer || "",
           assigned: !!t.assigned,
           gid: t.gid || "",
           activity: t.activity || "",
@@ -1192,15 +1204,16 @@
   function splitTasks(raw){
     return (raw||"").split(/\r?\n/).map(s=>s.trim()).filter(s=>s.length>0);
   }
-  function addTasks(raw, pri, due, who, gid, activity, noverify, isAct, note){
+  function addTasks(raw, pri, due, who, writer, gid, activity, noverify, isAct, note){
     if(!currentUser){ showLogin("请先登录后再添加任务"); return; }
     const items = splitTasks(raw);
     if(!items.length) return;
     const now = Date.now();
     // 普通用户只能把任务指派给自己；管理员可指派给任意账号
-    const w = currentUser && currentUser.role !== "admin"
-      ? currentUser.username
-      : (who||"").trim();
+    const isAdminUser = currentUser && currentUser.role === "admin";
+    const w = isAdminUser ? (who||"").trim() : currentUser.username;
+    // 用例编写人：普通用户新建任务编写人与执行人都为自己；管理员可自由指派
+    const wr = isAdminUser ? (writer||"").trim() : currentUser.username;
     const act = (activity||"").trim();
     const g = gid || "";
     const nv = !!noverify;
@@ -1208,7 +1221,7 @@
     const nt = (note||"").trim();
     items.forEach((text,i)=>{
       // ts 递减，保证先写的项目排在最前；新任务默认未分配 → 状态为「未分配 / 未测」
-      todos.unshift({ id:uid(), text, done:false, ts:now - i, pri, due:due||"", who:w, gid:g, activity:act, noverify:nv, isAct:ia, note:nt, ft1Tested:false, progress:0, testState:"untested", testProgress:{} });
+      todos.unshift({ id:uid(), text, done:false, ts:now - i, pri, due:due||"", who:w, writer:wr, gid:g, activity:act, noverify:nv, isAct:ia, note:nt, ft1Tested:false, progress:0, testState:"untested", testProgress:{} });
     });
     save(); render();
   }
@@ -1251,12 +1264,19 @@
     editingId = id; render();
   }
   function cancelEdit(){ editingId = null; render(); }
-  function saveEdit(id, text, due, who, gid, activity, noverify, isAct, note, ft1Tested, progress, testState, testProgress){
+  function saveEdit(id, text, due, who, gid, activity, noverify, isAct, note, ft1Tested, progress, testState, testProgress, writer){
     const t = todos.find(x=>x.id===id); if(!t || !guardTask(t, "保存编辑")) return;
     const v = (text||"").trim();
     if(!v){ cancelEdit(); return; }
     t.text = v; t.pri = editPri; t.due = due||"";
-    t.who = currentUser && currentUser.role !== "admin" ? currentUser.username : (who||"").trim();
+    // 执行人 / 编写人：普通用户保留原指派（避免误改派），管理员可自由改派
+    if(currentUser && currentUser.role === "admin"){
+      t.who = (who||"").trim();
+      t.writer = (writer||"").trim();
+    }else{
+      t.who = (typeof t.who === "string") ? t.who : "";
+      t.writer = (typeof t.writer === "string") ? t.writer : "";
+    }
     t.gid = gid || ""; t.activity = (activity||"").trim();
     t.noverify = !!noverify; t.isAct = !!isAct; t.note = (note||"").trim();
     t.ft1Tested = !!ft1Tested;   // 状态适用于所有任务（版本需求=测试用例，活动类=FT1）
@@ -1288,18 +1308,27 @@
 
     const ta = document.createElement("input");
     ta.className = "editText"; ta.type = "text"; ta.value = t.text; ta.maxLength = 120;
-    ta.addEventListener("keydown", e=>{ if(e.key==="Enter") saveEdit(t.id, ta.value, di.value, wi.value, editGid, editAct, editNv, editIsAct, editNote, editFt1, pi.value, editTestState, editTestProgress); });
+    ta.addEventListener("keydown", e=>{ if(e.key==="Enter") saveEdit(t.id, ta.value, di.value, wi.value, editGid, editAct, editNv, editIsAct, editNote, editFt1, pi.value, editTestState, editTestProgress, wri.value); });
     box.appendChild(ta);
 
     const whoRow = document.createElement("div"); whoRow.className = "editRow";
-    const wlbl = document.createElement("span"); wlbl.className = "lbl"; wlbl.textContent = "指派给";
-    const wi = document.createElement("input"); wi.type = "text"; wi.value = t.who || ""; wi.maxLength = 20;
+    const wlbl = document.createElement("span"); wlbl.className = "lbl"; wlbl.textContent = "执行人";
+    const wi = document.createElement("input"); wi.type = "text"; wi.value = t.who || ""; wi.maxLength = 60;
     wi.setAttribute("list", "accountOptions");
     if(currentUser && currentUser.role !== "admin"){
-      wi.value = currentUser.username; wi.readOnly = true; wi.title = "普通用户只能编辑指派给自己的任务";
+      wi.readOnly = true; wi.title = "仅管理员可改派执行人（保留原指派）";
     }
     wi.style.cssText = "flex:1;min-width:0;border:none;outline:none;font-size:13px;padding:7px 10px;border-radius:10px;background:#fff;color:var(--ink)";
     whoRow.append(wlbl, wi); box.appendChild(whoRow);
+
+    // 用例编写人（可与执行人不同，也可同一人）
+    const wrRow = document.createElement("div"); wrRow.className = "editRow";
+    const wrlbl = document.createElement("span"); wrlbl.className = "lbl"; wrlbl.textContent = "用例编写人";
+    const wri = document.createElement("input"); wri.type = "text"; wri.value = (typeof t.writer === "string" ? t.writer : ""); wri.maxLength = 60;
+    wri.setAttribute("list", "accountOptions"); wri.placeholder = "可与执行人相同或不同";
+    if(currentUser && currentUser.role !== "admin"){ wri.readOnly = true; wri.title = "仅管理员可改派编写人"; }
+    wri.style.cssText = "flex:1;min-width:0;border:none;outline:none;font-size:13px;padding:7px 10px;border-radius:10px;background:#fff;color:var(--ink)";
+    wrRow.append(wrlbl, wri); box.appendChild(wrRow);
 
     const mkPriRow = (cur)=>{
       const row = document.createElement("div"); row.className = "editRow";
@@ -1446,7 +1475,7 @@
 
     const acts = document.createElement("div"); acts.className = "editActions";
     const save = document.createElement("button"); save.className = "btnSave"; save.textContent = "保存";
-    save.onclick = ()=>saveEdit(t.id, ta.value, di.value, wi.value, editGid, editAct, editNv, editIsAct, editNote, editFt1, pi.value, editTestState, editTestProgress);
+    save.onclick = ()=>saveEdit(t.id, ta.value, di.value, wi.value, editGid, editAct, editNv, editIsAct, editNote, editFt1, pi.value, editTestState, editTestProgress, wri.value);
     const cancel = document.createElement("button"); cancel.className = "btnCancel"; cancel.textContent = "取消";
     cancel.onclick = ()=>cancelEdit();
     acts.append(save, cancel); box.appendChild(acts);
@@ -1473,6 +1502,36 @@
       el.replaceWith(inp);
       inp.focus(); inp.select();
       const commit = ()=>{ t.who = inp.value.trim(); save(); render(); };
+      inp.addEventListener("keydown", e=>{
+        if(e.key==="Enter"){ e.preventDefault(); commit(); }
+        else if(e.key==="Escape"){ paint(); inp.replaceWith(el); }
+      });
+      inp.addEventListener("blur", commit);
+    };
+    return el;
+  }
+
+  // 列表内可直接编辑的用例编写人控件：点击变输入框，回车/失焦保存，Esc 取消
+  function makeWriterControl(t){
+    const el = document.createElement("span");
+    const paint = ()=>{
+      const w = (typeof t.writer === "string") ? t.writer : "";
+      el.className = "pill writer" + (w ? "" : " empty");
+      el.textContent = w ? "✍️ " + w : "＋ 编写人";
+    };
+    paint();
+    el.style.cursor = isAdmin() ? "pointer" : "default";
+    el.title = isAdmin() ? "点击编辑用例编写人" : "仅管理员可改派编写人";
+    el.onclick = ()=>{
+      if(!requireAdmin("改派编写人")) return;
+      const inp = document.createElement("input");
+      inp.type = "text"; inp.value = (typeof t.writer === "string" ? t.writer : ""); inp.maxLength = 60;
+      inp.setAttribute("list", "accountOptions");
+      inp.size = Math.max(4, (t.writer||"").length + 1);
+      inp.style.cssText = "border:1px solid var(--accent);outline:none;font-size:11px;font-weight:700;line-height:1;background:#fff;color:var(--ink);border-radius:7px;padding:4px 6px;min-width:0;align-self:center";
+      el.replaceWith(inp);
+      inp.focus(); inp.select();
+      const commit = ()=>{ t.writer = inp.value.trim(); save(); render(); };
       inp.addEventListener("keydown", e=>{
         if(e.key==="Enter"){ e.preventDefault(); commit(); }
         else if(e.key==="Escape"){ paint(); inp.replaceWith(el); }
@@ -1709,6 +1768,7 @@
       meta.appendChild(makeTestProgressControl(t));
     }
     meta.appendChild(makeWhoControl(t));
+    meta.appendChild(makeWriterControl(t));
     const as = document.createElement("span");
     as.className = "pill assign" + (t.assigned ? " on" : "");
     as.textContent = t.assigned ? "已分配" : "分配";
@@ -1829,14 +1889,27 @@
     inp.addEventListener("blur", commit);
   }
 
-  // 搜索：匹配任务文字 / 执行人 / 活动 / 备注 / 版本名
+  // 搜索：匹配任务文字 / 执行人 / 编写人 / 活动 / 备注 / 版本名
   let query = "";
   function matchQuery(t){
     const q = query.trim().toLowerCase();
     if(!q) return true;
     const vName = (versions.find(v=>v.id===t.gid) || {}).name || "";
-    return [t.text, t.who, t.activity, t.note, vName]
+    return [t.text, t.who, t.writer, t.activity, t.note, vName]
       .some(s => (s || "").toLowerCase().includes(q));
+  }
+  // 侧栏角色分类：admin 显示所有指派了该角色的任务；普通用户只显示指派给自己的
+  function matchCatRole(t){
+    const me = (currentUser && currentUser.username || "").toLowerCase();
+    if(catFilter === "writer"){   // 用例编写
+      if(isAdmin()) return splitWho(t.writer).length > 0;
+      return splitWho(t.writer).some(w=>w.toLowerCase()===me);
+    }
+    if(catFilter === "exec"){     // 执行
+      if(isAdmin()) return splitWho(t.who).length > 0;
+      return splitWho(t.who).some(w=>w.toLowerCase()===me);
+    }
+    return true;
   }
   function setQuery(v){
     query = v || "";
@@ -1851,6 +1924,7 @@
       && (catFilter==="all" ? true
           : catFilter==="activity" ? !!t.isAct
           : catFilter==="version" ? !!t.gid
+          : catFilter==="writer" || catFilter==="exec" ? matchCatRole(t)
           : true)
       && matchQuery(t)
     );
@@ -2141,9 +2215,10 @@
     } else if(vs && vs !== "__none__"){
       gid = vs;
     }
-    addTasks(ta.value, selPri, $("#dueInp").value, $("#whoInp").value, gid, $("#actInp").value, $("#nvInp").checked, $("#isActInp").checked, $("#noteInp").value);
+    addTasks(ta.value, selPri, $("#dueInp").value, $("#whoInp").value, $("#writerInp").value, gid, $("#actInp").value, $("#nvInp").checked, $("#isActInp").checked, $("#noteInp").value);
     ta.value=""; autoGrow(ta);
     $("#verNewInp").value="";
+    $("#writerInp").value="";
     $("#nvInp").checked = false;   // 重置，避免后续任务被误标记
     $("#isActInp").checked = false; // 重置，避免后续任务被误标记
     $("#noteInp").value = "";      // 重置，避免后续任务被误标记
@@ -2376,6 +2451,7 @@
     "版本需求：状态标签走「测试用例未分配 → 测试用例编写中 → ✓ 测试用例已完成」。",
     "版本需求另有独立的「测试状态」：🧪未提测 → 测试中 → ✓ 测试完成（点标签切换）。",
     "指派给可填多个执行人（用顿号/逗号分隔），每人显示各自的 🧑‍💻 测试进度；本人或管理员可点进度条调整。",
+    "每条任务分别指定 👤执行人 与 ✍️用例编写人，可同一人也可不同人；侧栏「✍️用例编写 / 🧪执行」按角色分类筛选各自任务。",
     "活动类任务：状态标签保持「FT1未测 → FT1测试中 → ✓ FT1 已测」，不显示测试状态与每人进度。",
     "是否活动：标记后侧栏「活动」筛选会列出该任务。",
     "数据存本机，换网址用底部「导出/导入备份」搬运。"
@@ -2561,7 +2637,7 @@
     }
     const data = {
       _app: "startpage",
-      _v: "r8.6",
+      _v: "r8.7",
       _scope: isAdmin() ? "admin-all" : "self-only",
       todos: todosRaw,
       versions: localStorage.getItem(KEY_V),
@@ -2616,10 +2692,13 @@
   /* ========== 本机账号登录（管理员分配账号密码，不依赖云服务） ========== */
   // ===== 权限：普通用户只查看/操作指派给自己的任务；admin 拥有最高权限 =====
   function isAdmin(){ return !!(currentUser && currentUser.role === "admin"); }
+  // 普通用户可见范围：执行人 或 用例编写人 任一包含自己（同一人若兼两职，任务只算一条）
   function isMine(t){
     if(!currentUser) return false;
     const me = (currentUser.username || "").toLowerCase();
-    return !!me && (t && splitWho(t.who).some(w=>w.toLowerCase()===me));
+    if(!me || !t) return false;
+    return splitWho(t.who).some(w=>w.toLowerCase()===me)
+        || splitWho(t.writer).some(w=>w.toLowerCase()===me);
   }
   function visibleTodos(){
     if(!currentUser) return [];                       // 未登录不展示任何任务
