@@ -4,7 +4,26 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>我的启动主页 · 待办清单</title>
-<!-- version: r8.4 · 2026-12-08 -->
+<!-- version: r8.5 · 2026-12-09 -->
+<!-- GitHub Pages 兼容：旧域名因云服务 CORS 限制无法云同步，自动跳转到云同步地址并携带本地业务数据 -->
+<script>
+(function(){
+  try{
+    if(location.hostname.indexOf("github.io") < 0) return;
+    var keys=["startpage_todos_v2","startpage_versions_v1","startpage_tips_v1",
+              "startpage_nvopen_v1","startpage_links_v1","startpage_simple_v1",
+              "startpage_accounts_v1","startpage_calc_v1"];
+    var data={};
+    keys.forEach(function(k){ var v=localStorage.getItem(k); if(v!=null) data[k]=v; });
+    var dest="https://work-startpage.app.workbuddy.host/?sharecode=4XVNMMGMFB";
+    var packed=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+    if(packed.length<=8000) dest+="#mig="+encodeURIComponent(packed);
+    location.replace(dest);
+  }catch(e){
+    location.replace("https://work-startpage.app.workbuddy.host/?sharecode=4XVNMMGMFB");
+  }
+})();
+</script>
 <style>
   :root{
     --accent:#3b82f6;
@@ -921,7 +940,7 @@
     b.className = "syncBtn" + (cls ? " " + cls : "");
   }
   function snapshot(){
-    const o = { _app:"startpage", _v:"r8.4", _ts:Date.now() };
+    const o = { _app:"startpage", _v:"r8.5", _ts:Date.now() };
     SYNC_KEYS.forEach(k=>{ o[k] = localStorage.getItem(k); });
     return o;
   }
@@ -2374,7 +2393,7 @@
     }
     const data = {
       _app: "startpage",
-      _v: "r8.4",
+      _v: "r8.5",
       _scope: isAdmin() ? "admin-all" : "self-only",
       todos: todosRaw,
       versions: localStorage.getItem(KEY_V),
@@ -2591,10 +2610,24 @@
   // 2) 再拉云端账号列表覆盖本地（云端是账号的权威来源）
   // 3) 用最终账号列表重建登录态；已登录则对齐全部业务数据
   (async function bootstrap(){
+    // 从 GitHub Pages 旧地址迁移过来的业务数据：先落地到本地（不含账号，账号始终以云端为准）
+    let hadMigration = false;
+    try{
+      const m = location.hash.match(/#mig=([^&]+)/);
+      if(m){
+        const d = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
+        Object.keys(d).forEach(k=>{ if(k !== LOGIN_USERS_KEY && d[k] != null) _nativeSetItem(k, d[k]); });
+        hadMigration = true;
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+    }catch(e){ console.warn("迁移数据解析失败", e); }
     await initLogin();
     const ok = await cloudPullAccountsOnly();
     if(ok) await initLogin();   // 云端账号已写入 localStorage，重建内存 loginUsers + currentUser
-    if(currentUser){ cloudReady = true; await cloudPull(); }
+    if(currentUser) cloudReady = true;
+    // 有迁移数据时以本地业务数据为准上传（此时账号已是云端账号，不会覆盖账号）
+    if(hadMigration){ await cloudPush(); }
+    else if(currentUser){ await cloudPull(); }
     else setSyncState(ok ? "☁️ 账号已更新，请登录" : "☁️ 登录后自动同步");
     render();
   })();
