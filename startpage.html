@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>我的启动主页 · 待办清单</title>
-<!-- version: r8.5 · 2026-12-09 -->
+<!-- version: r8.6 · 2026-12-09 -->
 <!-- GitHub Pages 兼容：旧域名因云服务 CORS 限制无法云同步，自动跳转到云同步地址并携带本地业务数据 -->
 <script>
 (function(){
@@ -472,6 +472,17 @@
   .pill.ft1.on{background:#e3f6ee;color:var(--ok);font-weight:800}
   .pill.ft1.unt{cursor:pointer;background:#f0eef3;color:#a99fb2;user-select:none}
   .pill.ft1.unt:hover{background:#e7e3ee}
+  /* 测试状态（版本需求独立行）：未提测灰 / 测试中蓝 / 完成绿 */
+  .pill.testState{cursor:pointer;background:#eaf2ff;color:#3b7dd8;user-select:none;transition:background .12s}
+  .pill.testState:hover{background:#dde9ff}
+  .pill.testState.on{background:#e3f6ee;color:var(--ok);font-weight:800}
+  .pill.testState.unt{background:#f0eef3;color:#a99fb2}
+  .pill.testState.unt:hover{background:#e7e3ee}
+  /* 每人测试进度 */
+  .testProgWrap{display:inline-flex;flex-wrap:wrap;gap:4px}
+  .pill.testProg{background:#eaf6ee;color:#3b8a5b;cursor:pointer;user-select:none;font-size:10px}
+  .pill.testProg:hover{background:#d8f0e2}
+  .pill.testProg.zero{background:transparent;color:var(--muted);border:1px dashed #cfc6d6}
   .del{
     border:none;background:transparent;color:var(--muted);font-size:10.5px;cursor:pointer;padding:0 2px;border-radius:5px;flex:0 0 auto;line-height:1;
   }
@@ -940,7 +951,7 @@
     b.className = "syncBtn" + (cls ? " " + cls : "");
   }
   function snapshot(){
-    const o = { _app:"startpage", _v:"r8.5", _ts:Date.now() };
+    const o = { _app:"startpage", _v:"r8.6", _ts:Date.now() };
     SYNC_KEYS.forEach(k=>{ o[k] = localStorage.getItem(k); });
     return o;
   }
@@ -1090,12 +1101,27 @@
   let editIsAct = false;     // 编辑时的临时"是否活动"
   let editNote = "";         // 编辑时的临时备注
   let editFt1 = false;       // 编辑时的临时"状态是否已完成"（版本需求=测试用例，活动类=FT1）
+  let editTestState = "untested";  // 编辑时的临时"测试状态"（未提测/测试中/测试完成）
+  let editTestProgress = {};      // 编辑时的临时"每人测试进度"
 
   const PRI_RANK = {高:0, 中:1, 低:2};
   // 老任务补默认进度：已完成=100%，未完成=0%
+  // 多执行人：用顿号/逗号/分号/空格分隔，返回去重的名字数组
+  function splitWho(who){
+    return (who||"").split(/[、,，;；\s]+/).map(s=>s.trim()).filter(Boolean)
+      .filter((s,i,a)=>a.findIndex(x=>x.toLowerCase()===s.toLowerCase())===i);
+  }
   function normTask(t){
     if(typeof t.progress !== "number" || isNaN(t.progress)) t.progress = t.done ? 100 : 0;
     t.progress = Math.max(0, Math.min(100, Math.round(t.progress)));
+    // 测试状态（版本需求用）：untested 未提测 / testing 测试中 / done 测试完成
+    if(t.testState !== "testing" && t.testState !== "done") t.testState = "untested";
+    // 每人测试进度：{ 名字: 0-100 }
+    if(!t.testProgress || typeof t.testProgress !== "object" || Array.isArray(t.testProgress)) t.testProgress = {};
+    Object.keys(t.testProgress).forEach(k=>{
+      const v = Number(t.testProgress[k]);
+      t.testProgress[k] = isNaN(v) ? 0 : Math.max(0, Math.min(100, Math.round(v)));
+    });
     return t;
   }
 
@@ -1123,7 +1149,9 @@
           isAct: !!t.isAct,
           note: t.note || "",
           ft1Tested: !!t.ft1Tested,
-          progress: t.done ? 100 : 0
+          progress: t.done ? 100 : 0,
+          testState: t.testState || "untested",
+          testProgress: (t.testProgress && typeof t.testProgress === "object" && !Array.isArray(t.testProgress)) ? t.testProgress : {}
         }));
         localStorage.setItem(KEY, JSON.stringify(migrated));
         return migrated;
@@ -1180,7 +1208,7 @@
     const nt = (note||"").trim();
     items.forEach((text,i)=>{
       // ts 递减，保证先写的项目排在最前；新任务默认未分配 → 状态为「未分配 / 未测」
-      todos.unshift({ id:uid(), text, done:false, ts:now - i, pri, due:due||"", who:w, gid:g, activity:act, noverify:nv, isAct:ia, note:nt, ft1Tested:false, progress:0 });
+      todos.unshift({ id:uid(), text, done:false, ts:now - i, pri, due:due||"", who:w, gid:g, activity:act, noverify:nv, isAct:ia, note:nt, ft1Tested:false, progress:0, testState:"untested", testProgress:{} });
     });
     save(); render();
   }
@@ -1223,7 +1251,7 @@
     editingId = id; render();
   }
   function cancelEdit(){ editingId = null; render(); }
-  function saveEdit(id, text, due, who, gid, activity, noverify, isAct, note, ft1Tested, progress){
+  function saveEdit(id, text, due, who, gid, activity, noverify, isAct, note, ft1Tested, progress, testState, testProgress){
     const t = todos.find(x=>x.id===id); if(!t || !guardTask(t, "保存编辑")) return;
     const v = (text||"").trim();
     if(!v){ cancelEdit(); return; }
@@ -1233,18 +1261,34 @@
     t.noverify = !!noverify; t.isAct = !!isAct; t.note = (note||"").trim();
     t.ft1Tested = !!ft1Tested;   // 状态适用于所有任务（版本需求=测试用例，活动类=FT1）
     t.progress = Math.max(0, Math.min(100, Math.round(Number(progress) || 0)));
+    // 测试状态与每人进度（版本需求专属）；执行人变更时清理已不在名单里的进度
+    t.testState = (testState === "testing" || testState === "done") ? testState : "untested";
+    const src = (testProgress && typeof testProgress === "object" && !Array.isArray(testProgress)) ? testProgress : {};
+    const prev = (t.testProgress && typeof t.testProgress === "object") ? t.testProgress : {};
+    const next = {};
+    const owners = splitWho(t.who);
+    owners.forEach(name=>{
+      // 优先取传入值（大小写不敏感），否则沿用原值
+      let v = 0, found = false;
+      Object.keys(src).forEach(k=>{ if(k.toLowerCase()===name.toLowerCase()){ v = Math.max(0, Math.min(100, Math.round(Number(src[k])||0))); found = true; } });
+      if(!found){ Object.keys(prev).forEach(k=>{ if(k.toLowerCase()===name.toLowerCase()) v = prev[k]; }); }
+      next[name] = Math.max(0, Math.min(100, Math.round(Number(v)||0)));
+    });
+    t.testProgress = next;
     editingId = null; save(); render();
   }
 
   // 构建行内编辑面板
   function buildEditor(t){
     editPri = t.pri; editGid = t.gid || ""; editAct = t.activity || ""; editNv = !!t.noverify; editIsAct = !!t.isAct; editNote = t.note || ""; editFt1 = !!t.ft1Tested;
+    editTestState = t.testState || "untested";
+    editTestProgress = (t.testProgress && typeof t.testProgress === "object" && !Array.isArray(t.testProgress)) ? JSON.parse(JSON.stringify(t.testProgress)) : {};
     const box = document.createElement("div");
     box.className = "editBox"; box.style.flex = "1";
 
     const ta = document.createElement("input");
     ta.className = "editText"; ta.type = "text"; ta.value = t.text; ta.maxLength = 120;
-    ta.addEventListener("keydown", e=>{ if(e.key==="Enter") saveEdit(t.id, ta.value, di.value, wi.value, editGid, editAct, editNv, editIsAct, editNote, editFt1, pi.value); });
+    ta.addEventListener("keydown", e=>{ if(e.key==="Enter") saveEdit(t.id, ta.value, di.value, wi.value, editGid, editAct, editNv, editIsAct, editNote, editFt1, pi.value, editTestState, editTestProgress); });
     box.appendChild(ta);
 
     const whoRow = document.createElement("div"); whoRow.className = "editRow";
@@ -1342,8 +1386,55 @@
       ft1Row.style.display = (act || t.assigned || !!editGid) ? "flex" : "none";
     }
     syncStateRow();
-    iacb.onchange = ()=>{ editIsAct = iacb.checked; syncStateRow(); };
+    iacb.onchange = ()=>{ editIsAct = iacb.checked; syncStateRow(); syncTestRow(); };
     vs.onchange   = ()=>{ editGid = vs.value;        syncStateRow(); };
+
+    // 测试状态（版本需求专属）：未提测 → 测试中 → ✓ 测试完成
+    const testRow = document.createElement("div"); testRow.className = "editRow";
+    const testLbl = document.createElement("span"); testLbl.className = "lbl"; testLbl.textContent = "测试状态";
+    const testChips = document.createElement("div"); testChips.className = "chips";
+    const testOpts = [["untested","未提测"],["testing","测试中"],["done","✓ 测试完成"]];
+    testOpts.forEach(([v,txt])=>{
+      const b = document.createElement("button");
+      b.className = "chip" + (v === editTestState ? " on" : "");
+      b.textContent = txt; b.dataset.v = v;
+      b.onclick = ()=>{
+        testChips.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
+        b.classList.add("on"); editTestState = v;
+      };
+      testChips.appendChild(b);
+    });
+    testRow.append(testLbl, testChips); box.appendChild(testRow);
+
+    // 每人测试进度（版本需求专属）：按当前指派人逐个给滑块
+    const tpRow = document.createElement("div"); tpRow.className = "editRow";
+    const tpLbl = document.createElement("span"); tpLbl.className = "lbl"; tpLbl.textContent = "测试进度";
+    const tpWrap = document.createElement("div"); tpWrap.style.cssText = "flex:1;display:flex;flex-direction:column;gap:7px;min-width:0";
+    tpRow.append(tpLbl, tpWrap); box.appendChild(tpRow);
+    function syncTestRow(){
+      const show = !editIsAct;
+      testRow.style.display = show ? "flex" : "none";
+      tpRow.style.display  = show ? "flex" : "none";
+      if(!show) return;
+      tpWrap.innerHTML = "";
+      const names = splitWho(wi.value);
+      if(!names.length){
+        const hint = document.createElement("span"); hint.className = "lbl"; hint.textContent = "（先在上方指派执行人）";
+        tpWrap.appendChild(hint); return;
+      }
+      names.forEach(name=>{
+        const line = document.createElement("div"); line.className = "editRow"; line.style.cssText = "padding:0";
+        const nl = document.createElement("span"); nl.className = "lbl"; nl.textContent = name;
+        const pw = document.createElement("div"); pw.className = "progEdit";
+        const cur = typeof editTestProgress[name]==="number" ? editTestProgress[name] : 0;
+        const sl = document.createElement("input"); sl.type = "range"; sl.min = "0"; sl.max = "100"; sl.step = "5"; sl.value = cur;
+        const lb = document.createElement("span"); lb.textContent = cur + "%";
+        sl.oninput = ()=>{ lb.textContent = sl.value + "%"; editTestProgress[name] = Number(sl.value); };
+        pw.append(sl, lb); line.append(nl, pw); tpWrap.appendChild(line);
+      });
+    }
+    syncTestRow();
+    wi.addEventListener("input", syncTestRow);
 
     // 备注
     const noteRow = document.createElement("div"); noteRow.className = "editRow";
@@ -1355,7 +1446,7 @@
 
     const acts = document.createElement("div"); acts.className = "editActions";
     const save = document.createElement("button"); save.className = "btnSave"; save.textContent = "保存";
-    save.onclick = ()=>saveEdit(t.id, ta.value, di.value, wi.value, editGid, editAct, editNv, editIsAct, editNote, editFt1, pi.value);
+    save.onclick = ()=>saveEdit(t.id, ta.value, di.value, wi.value, editGid, editAct, editNv, editIsAct, editNote, editFt1, pi.value, editTestState, editTestProgress);
     const cancel = document.createElement("button"); cancel.className = "btnCancel"; cancel.textContent = "取消";
     cancel.onclick = ()=>cancelEdit();
     acts.append(save, cancel); box.appendChild(acts);
@@ -1416,6 +1507,76 @@
       el.replaceWith(wrap); r.focus();
     };
     return el;
+  }
+
+  // ── 测试状态（版本需求独立维度，与测试用例状态分开）：未提测 → 测试中 → ✓ 测试完成 ──
+  function testStateLabel(t){
+    const s = t.testState || "untested";
+    if(s === "done")    return {cls:" on",  txt:"✓ 测试完成"};
+    if(s === "testing") return {cls:"",     txt:"测试中"};
+    return {cls:" unt", txt:"未提测"};
+  }
+  function testStateTip(t){
+    const s = t.testState || "untested";
+    if(s === "untested") return "点击开始测试（→ 测试中）";
+    if(s === "testing")  return "点击标记为测试完成（→ ✓ 测试完成）";
+    return "点击重新测试（→ 未提测）";
+  }
+  function makeTestStateControl(t){
+    const el = document.createElement("span");
+    const paint = ()=>{
+      const st = testStateLabel(t);
+      el.className = "pill testState" + st.cls;
+      el.textContent = "🧪 " + st.txt;
+      el.title = testStateTip(t);
+    };
+    paint();
+    el.onclick = ()=>{
+      if(!guardTask(t, "切换测试状态")) return;
+      const s = t.testState || "untested";
+      t.testState = s === "untested" ? "testing" : s === "testing" ? "done" : "untested";
+      save(); render();
+    };
+    return el;
+  }
+
+  // 列表内测试进度：按执行人逐个显示百分比，admin 或本人可点击调整（0-100% 每 5% 一档）
+  function makeTestProgressControl(t){
+    const wrap = document.createElement("span");
+    wrap.className = "testProgWrap";
+    const names = splitWho(t.who);
+    if(!names.length) return wrap;
+    if(!t.testProgress || typeof t.testProgress !== "object" || Array.isArray(t.testProgress)) t.testProgress = {};
+    const me = (currentUser && currentUser.username || "").toLowerCase();
+    names.forEach(name=>{
+      const pill = document.createElement("span");
+      const paint = ()=>{
+        const v = typeof t.testProgress[name]==="number" ? t.testProgress[name] : 0;
+        pill.className = "pill testProg" + (v ? "" : " zero");
+        pill.textContent = "🧑‍💻 " + name + " " + v + "%";
+        pill.title = "测试进度 · " + name + "：" + v + "%";
+      };
+      paint();
+      const canEdit = isAdmin() || name.toLowerCase() === me;
+      pill.style.cursor = canEdit ? "pointer" : "default";
+      if(!canEdit) pill.title += "（仅本人 / 管理员可编辑）";
+      pill.onclick = ()=>{
+        if(!guardTask(t, "调整测试进度")) return;
+        if(!canEdit){ alert("只能编辑自己的测试进度"); return; }
+        const sliderWrap = document.createElement("span"); sliderWrap.className = "progEdit";
+        const cur = typeof t.testProgress[name]==="number" ? t.testProgress[name] : 0;
+        const r = document.createElement("input"); r.type = "range"; r.min = "0"; r.max = "100"; r.step = "5"; r.value = cur;
+        const lab = document.createElement("span"); lab.textContent = r.value + "%";
+        let committed = false;
+        const commit = ()=>{ if(committed) return; committed = true; t.testProgress[name] = Math.max(0, Math.min(100, Number(r.value)||0)); save(); render(); };
+        r.oninput = ()=>{ lab.textContent = r.value + "%"; };
+        r.addEventListener("change", commit);
+        r.addEventListener("blur", commit);
+        pill.replaceWith(sliderWrap); r.focus();
+      };
+      wrap.appendChild(pill);
+    });
+    return wrap;
   }
 
   // 列表内可直接编辑的备注控件：小按钮，点击变文本框，Ctrl/Cmd+回车 或 失焦保存，Esc 取消
@@ -1542,6 +1703,11 @@
       save(); render();
     };
     meta.appendChild(f1);
+    // 版本需求专属：独立的测试状态 + 每个执行人的测试进度（活动类不显示）
+    if(!t.isAct){
+      meta.appendChild(makeTestStateControl(t));
+      meta.appendChild(makeTestProgressControl(t));
+    }
     meta.appendChild(makeWhoControl(t));
     const as = document.createElement("span");
     as.className = "pill assign" + (t.assigned ? " on" : "");
@@ -2208,7 +2374,9 @@
     "无需验证：勾选后任务整行置灰，视为跳过验证。",
     "已分配：点「分配」后自动进入编写/测试流程，状态标签变蓝。",
     "版本需求：状态标签走「测试用例未分配 → 测试用例编写中 → ✓ 测试用例已完成」。",
-    "活动类任务：状态标签保持「FT1未测 → FT1测试中 → ✓ FT1 已测」。",
+    "版本需求另有独立的「测试状态」：🧪未提测 → 测试中 → ✓ 测试完成（点标签切换）。",
+    "指派给可填多个执行人（用顿号/逗号分隔），每人显示各自的 🧑‍💻 测试进度；本人或管理员可点进度条调整。",
+    "活动类任务：状态标签保持「FT1未测 → FT1测试中 → ✓ FT1 已测」，不显示测试状态与每人进度。",
     "是否活动：标记后侧栏「活动」筛选会列出该任务。",
     "数据存本机，换网址用底部「导出/导入备份」搬运。"
   ];
@@ -2393,7 +2561,7 @@
     }
     const data = {
       _app: "startpage",
-      _v: "r8.5",
+      _v: "r8.6",
       _scope: isAdmin() ? "admin-all" : "self-only",
       todos: todosRaw,
       versions: localStorage.getItem(KEY_V),
@@ -2451,7 +2619,7 @@
   function isMine(t){
     if(!currentUser) return false;
     const me = (currentUser.username || "").toLowerCase();
-    return !!me && (t && (t.who || "").toLowerCase() === me);
+    return !!me && (t && splitWho(t.who).some(w=>w.toLowerCase()===me));
   }
   function visibleTodos(){
     if(!currentUser) return [];                       // 未登录不展示任何任务
