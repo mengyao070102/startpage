@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>我的启动主页 · 待办清单</title>
-<!-- version: r8.7 · 2026-12-09 -->
+<!-- version: r8.8 · 2026-12-09 -->
 <!-- GitHub Pages 兼容：旧域名因云服务 CORS 限制无法云同步，自动跳转到云同步地址并携带本地业务数据 -->
 <script>
 (function(){
@@ -514,6 +514,12 @@
   .verBtn:active{background:var(--accent-soft)}
   .verTasks{list-style:none;margin:0;padding:6px 10px 10px}
   .verTasks li{margin-bottom:8px}
+  /* 活动分组：「全部」视图按活动名称分类，样式与版本块一致 */
+  .actBlock{background:#fff;border:1px solid #ffe0b8;border-radius:16px;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+  .actHead{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,#fff1e3,#fff)}
+  .actHead .verCaret{color:#c2691f}
+  .actName{font-size:15px;font-weight:800;color:#a15412;flex:1;min-width:0}
+  .actCount{font-size:12px;color:var(--muted);font-weight:700;flex:0 0 auto}
   .plain{margin-top:8px}
   /* 无需验证分组：默认收起，点按钮展开 */
   .nvBox{margin:0 0 10px;padding:0 10px}
@@ -887,7 +893,7 @@
       点任务上的 ✏️ 可改文字 / 优先级 / 截止日 / 执行人 / 版本 / 活动 / 无需验证 / 是否活动 / 测试用例 / 备注；列表里的「👤 执行人」和「📝 备注」都可点开直接编辑（备注 Ctrl/⌘+回车 或 失焦保存，Esc 取消）；每条任务都带状态三态标签，<b>按类型显示不同文案</b>：<b>版本需求</b>显示灰色「测试用例未分配」（点一下即分配）→ 蓝色「测试用例编写中」→ 绿色「✓ 测试用例已完成」；<b>活动类任务</b>显示灰色「FT1未测」→ 蓝色「FT1测试中」→ 绿色「✓ FT1 已测」；点标签即可逐级流转，<b>整行底色同步区分</b>：未开始=浅灰底、进行中=<b>蓝底</b>（标题加粗）、已完成=绿底；点「无需验证」标签可切换，选中后整行置灰显示（置灰优先级最高）；<b>无需验证</b>和<b>已完成</b>的任务在每个版本内默认收起，显示在底部「▸ 展开无需验证 N 项」「▸ 展开已完成 N 项」按钮里，点一下才展开（展开状态会记住，并随备份搬运）。侧栏「📝 待办事项」是一个独立的轻量清单页：只填名称、点圆点完成、自动记录创建时间，适合随手记。<br/>
       侧栏「💡 验证TIPS」是验证流程小抄：点文字直接改、× 删除、＋ 新增，按住每行左侧的 ⠿ <b>可上下拖动调整顺序</b>（拖到哪行就在哪行插入，顺序会随备份搬运）。<br/>
       侧栏星期右侧的「🔐 账号管理」<b>仅管理员可见</b>：可新增名称 / 账号 / 密码 / 备注，支持修改、删除、密码显示切换；内容随云端与备份一起搬运。<br/>
-      侧栏「分类 → 活动」筛选的是所有标记为「是否活动」的任务（与"活动名称"文本无关）；"活动名称"只用于列表上的 🏷 标签显示。<br/>
+      侧栏「分类 → 活动」筛选的是所有标记为「是否活动」的任务（与"活动名称"文本无关）；在「分类 → 全部」里，填了"活动名称"或勾选了"是否活动"的任务会像版本一样按活动名称分成可折叠的活动块，未填名称的归入「未命名活动」；活动名称同时仍显示 🏷 标签。<br/>
       <b>角色分工：</b>每条任务可分别指定「执行人 👤」和「用例编写人 ✍️」，两者<b>可以是同一人也可以是不同人</b>，都可填多个（顿号分隔）。侧栏「✍️ 用例编写 / 🧪 执行」两个分类按角色筛选：普通用户各自只看指派给自己的那一类任务（若一人兼两职，则两类都能看到且互不重复），管理员看全部。列表行同时显示 👤 执行人与 ✍️ 编写人标签，仅管理员可点开改派。<br/>
       ☁️ 云端共享：任务 / 版本 / TIPS / 待办事项 / 链接 / 账号管理 / 登录账号都存一份在云端，任意设备打开同一网址后每 5 秒自动对齐（切回页面也会立即同步）。首次在某设备打开时，页面会先把该设备本机旧数据上传到云端作为初始内容；之后以云端为准。断网时仍可在本机继续用，恢复网络后点「☁️ 重新同步」即可。
     </div>
@@ -960,7 +966,7 @@
     b.className = "syncBtn" + (cls ? " " + cls : "");
   }
   function snapshot(){
-    const o = { _app:"startpage", _v:"r8.7", _ts:Date.now() };
+    const o = { _app:"startpage", _v:"r8.8", _ts:Date.now() };
     SYNC_KEYS.forEach(k=>{ o[k] = localStorage.getItem(k); });
     return o;
   }
@@ -1874,6 +1880,41 @@
     return block;
   }
 
+  // 活动块：「全部」视图里按活动名称分类，折叠状态存进 nvOpen（键前缀 act:）
+  function buildActBlock(name, tasks){
+    const block = document.createElement("div"); block.className = "actBlock";
+    const head = document.createElement("div"); head.className = "actHead";
+    const key = "act:" + name;
+    const collapsed = !!nvOpen[key];
+    const caret = document.createElement("button"); caret.className = "verCaret";
+    caret.textContent = collapsed ? "▸" : "▾"; caret.title = "折叠/展开该活动";
+    caret.onclick = ()=>{ nvOpen[key] = !collapsed; saveNvOpen(); render(); };
+    const label = document.createElement("span"); label.className = "actName";
+    label.textContent = "🎯 " + name;
+    label.title = "点击折叠/展开";
+    label.onclick = ()=>{ nvOpen[key] = !collapsed; saveNvOpen(); render(); };
+    const nvCount = tasks.filter(t=>!t.done && t.noverify).length;
+    const doneCount = tasks.filter(t=>t.done).length;
+    const count = document.createElement("span"); count.className = "actCount";
+    let cntTxt = tasks.length + " 项";
+    if(nvCount)   cntTxt += " · 无需验证 " + nvCount;
+    if(doneCount) cntTxt += " · 已完成 " + doneCount;
+    count.textContent = cntTxt;
+    head.append(caret, label, count);
+    block.appendChild(head);
+    if(!collapsed){
+      const doneTasks = tasks.filter(t=>t.done);
+      const nvTasks   = tasks.filter(t=>!t.done && t.noverify);
+      const normal    = tasks.filter(t=>!t.done && !t.noverify);
+      const ul = document.createElement("ul"); ul.className = "verTasks";
+      normal.forEach(t=>ul.appendChild(buildTaskLi(t)));
+      block.appendChild(ul);
+      if(nvTasks.length)   block.appendChild(buildNvBox("act:" + name + ":nv", nvTasks));
+      if(doneTasks.length) block.appendChild(buildDoneBox("act:" + name + ":done", doneTasks));
+    }
+    return block;
+  }
+
   // 版本名称内联编辑
   function editVersionName(v, nameEl){
     if(!requireAdmin("重命名版本")) return;
@@ -1929,17 +1970,41 @@
       && matchQuery(t)
     );
     let anyVisible = false;
+    let pool = view;
+
+    // 分类「全部」：按活动名称拆出活动块，与版本块同级分类展示
+    // 命中条件：填了「活动名称」或勾选了「是否活动」；未填名称的归入「未命名活动」
+    if(catFilter === "all"){
+      const groups = new Map();
+      view.forEach(t=>{
+        if(!(t.activity || t.isAct)) return;
+        const name = (t.activity || "").trim() || "未命名活动";
+        if(!groups.has(name)) groups.set(name, []);
+        groups.get(name).push(t);
+      });
+      if(groups.size){
+        const ids = new Set();
+        groups.forEach(arr=>arr.forEach(t=>ids.add(t.id)));
+        groups.forEach((arr, name)=>{
+          const aTasks = sortView(arr);
+          if(!aTasks.length) return;
+          anyVisible = true;
+          list.appendChild(buildActBlock(name, aTasks));
+        });
+        pool = view.filter(t=>!ids.has(t.id));
+      }
+    }
 
     // 版本块（含其任务），任务显示在版本内
     versions.forEach(v=>{
-      const vTasks = sortView(view.filter(t=>t.gid===v.id));
+      const vTasks = sortView(pool.filter(t=>t.gid===v.id));
       if(!vTasks.length) return;        // 该版本无符合筛选的任务则跳过
       anyVisible = true;
       list.appendChild(buildVerBlock(v, vTasks));
     });
 
-    // 未归入版本的任务
-    const ungrouped = sortView(view.filter(t=>!t.gid));
+    // 未归入版本、也未归入活动的任务
+    const ungrouped = sortView(pool.filter(t=>!t.gid));
     if(ungrouped.length){
       const doneTasks = ungrouped.filter(t=>t.done);
       const nvTasks   = ungrouped.filter(t=>!t.done && t.noverify);
@@ -2637,7 +2702,7 @@
     }
     const data = {
       _app: "startpage",
-      _v: "r8.7",
+      _v: "r8.8",
       _scope: isAdmin() ? "admin-all" : "self-only",
       todos: todosRaw,
       versions: localStorage.getItem(KEY_V),
