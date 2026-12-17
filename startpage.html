@@ -4,7 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>我的启动主页 · 待办清单</title>
-<!-- version: r8.9 · 2026-12-09 -->
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<!-- version: r9.2 · 2026-12-09 -->
 <!-- GitHub Pages 兼容：旧域名因云服务 CORS 限制无法云同步，自动跳转到云同步地址并携带本地业务数据 -->
 <script>
 (function(){
@@ -132,6 +133,29 @@
     padding:0 14px;margin-top:6px;max-height:0;overflow:hidden;transition:max-height .25s ease,padding .25s ease;
   }
   .more.open{max-height:560px;padding:12px 14px}
+  .dailyBtn{
+    display:block;width:100%;border:1px solid var(--accent-soft);background:var(--accent-soft);color:var(--accent-d);
+    font-size:12px;font-weight:800;font-family:inherit;padding:7px 12px;border-radius:9px;cursor:pointer;margin-top:8px;transition:background .12s;
+  }
+  .dailyBtn:hover{background:#fff;border-color:var(--accent)}
+  .dailyPanel{
+    display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px;box-shadow:var(--shadow);margin-top:8px;
+  }
+  .dailyPanel.open{display:block}
+  .dailyPanel textarea{
+    width:100%;box-sizing:border-box;min-height:220px;border:1px solid var(--line);outline:none;
+    border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13px;line-height:1.6;
+    color:var(--ink);background:#fff;resize:vertical;white-space:pre-wrap;word-break:break-word;
+  }
+  .dailyPanel textarea:focus{border-color:var(--accent)}
+  .dailyActions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+  .dailyActions button{
+    border:1px solid var(--line);background:#fff;color:var(--muted);font-size:12px;font-weight:800;
+    font-family:inherit;padding:6px 12px;border-radius:8px;cursor:pointer;
+  }
+  .dailyActions button:hover{background:var(--accent-soft);color:var(--accent-d);border-color:var(--accent-soft)}
+  .dailyHint{font-size:11px;color:#a99fb2;margin:6px 0 0}
   .moreRow{display:flex;align-items:center;gap:10px;margin:8px 0}
   .moreRow .lbl{font-size:13px;color:var(--muted);width:42px;flex:0 0 auto}
   .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -225,6 +249,8 @@
   .main.tipsMode #empty,
   .main.tipsMode .tip,
   .main.tipsMode .undoBar,
+  .main.tipsMode .dailyBtn,
+  .main.tipsMode .dailyPanel,
   .main.tipsMode .backupBar{display:none !important}
 
   /* 待办事项页（轻量清单：名称 + 创建时间 + 点击完成） */
@@ -240,7 +266,9 @@
   .main.simpleMode #list,
   .main.simpleMode #empty,
   .main.simpleMode .tip,
-  .main.simpleMode .undoBar{display:none !important}
+  .main.simpleMode .undoBar,
+  .main.simpleMode .dailyBtn,
+  .main.simpleMode .dailyPanel{display:none !important}
   .spAdd{display:flex;gap:8px;align-items:center;margin-bottom:12px}
   .spAdd input{
     flex:1;min-width:0;border:1px solid var(--line);outline:none;background:var(--bg1);color:var(--ink);
@@ -306,7 +334,9 @@
   .main.acctMode .tip,
   .main.acctMode .undoBar,
   .main.acctMode .simplePanel,
-  .main.acctMode .tipsPanel{display:none !important}
+  .main.acctMode .tipsPanel,
+  .main.acctMode .dailyBtn,
+  .main.acctMode .dailyPanel{display:none !important}
   .acctHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
   .acctHead h4{font-size:14px;margin:0;color:var(--accent-d)}
   .acctBack{
@@ -506,6 +536,12 @@
   /* 版本块（任务显示在版本内） */
   .verBlock{background:#fff;border:1px solid var(--accent-soft);border-radius:16px;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
   .verHead{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,var(--accent-soft),#fff)}
+  .verDrag{border:none;background:transparent;color:#b6adb9;font-size:11px;cursor:grab;width:16px;height:24px;padding:0;border-radius:5px;flex:0 0 auto;line-height:1}
+  .verDrag:hover{background:var(--accent-soft);color:var(--accent-d)}
+  .verDrag:active{cursor:grabbing}
+  .verBlock.dragging{opacity:.55}
+  .verBlock.dropBefore{box-shadow:0 -3px 0 0 var(--accent)}
+  .verBlock.dropAfter{box-shadow:0 3px 0 0 var(--accent)}
   .verCaret{border:none;background:transparent;font-size:13px;color:var(--accent-d);cursor:pointer;width:24px;height:24px;border-radius:8px;flex:0 0 auto}
   .verCaret:active{background:rgba(255,255,255,.7)}
   .verName{font-size:15px;font-weight:800;color:var(--ink);flex:1;min-width:0;cursor:pointer}
@@ -658,7 +694,9 @@
   .main.userMode .undoBar,
   .main.userMode .simplePanel,
   .main.userMode .tipsPanel,
-  .main.userMode .acctPanel{display:none !important}
+  .main.userMode .acctPanel,
+  .main.userMode .dailyBtn,
+  .main.userMode .dailyPanel{display:none !important}
   .userAdd{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:6px}
   .userAdd input{
     flex:1 1 130px;min-width:0;border:1px solid var(--line);outline:none;background:var(--bg1);
@@ -811,6 +849,16 @@
     </div>
   </div>
 
+    <button class="dailyBtn" id="dailyBtn" title="按当前账号任务生成今日工作汇总，生成后可手动编辑">📝 生成今日完成</button>
+    <div class="dailyPanel" id="dailyPanel">
+      <textarea id="dailyOut" aria-label="今日完成工作汇总，可手动编辑"></textarea>
+      <div class="dailyActions">
+        <button id="dailyCopyBtn" title="复制当前文本内容">复制</button>
+        <button id="dailyCloseBtn" title="收起面板">关闭</button>
+      </div>
+      <p class="dailyHint">内容按当前账号可见任务生成，可直接手动编辑（包括备注）。</p>
+    </div>
+
     <div class="tipsPanel" id="tipsPanel">
       <div class="tipsHead">
         <h4>验证流程小抄</h4>
@@ -866,7 +914,7 @@
       <ul class="acctList" id="acctList"></ul>
       <div class="acctEmpty" id="acEmpty" style="display:none">还没有账号，先在上面添加一条吧 🔐</div>
       <div class="acctStat" id="acStat">—</div>
-      <div class="acctHint">✏️ 修改 · × 删除 · 有密码时可点 👁 / 🙈 切换显示 · 数据只存本机浏览器</div>
+      <div class="acctHint">✏️ 修改 · × 删除 · 有密码时可点 👁 / 🙈 切换显示 · 数据存在本账号私有云端行，其他账号（含 admin）看不到</div>
     </div>
 
     <!-- 用户管理页：仅管理员可见，分配本机登录账号 -->
@@ -887,15 +935,16 @@
 
     <div class="tip">
       打开页面需先登录：账号由管理员在「👤 用户管理」里分配，首次默认管理员 <b>admin / 123456</b>，登录后请尽快改密码。<b>数据已放到云端共享，换设备打开同一网址、登录同一账号即可看到同一套清单</b>；浏览器本地只做缓存。侧栏底部「☁️ 同步」显示同步状态，点一下可手动重新拉取。<br/>
-      任务「指派给」选择登录账号后，<b>普通用户只能查看和操作指派给自己的任务</b>（勾选完成、进度、备注、状态、删除等都已按账号拦截），管理员看全部且权限最高；所有账号共享同一份云端清单，谁改了都会同步给其他人。<b>改派执行人、新建/重命名/删除版本、账号管理、用户管理、导入备份仅管理员可用</b>。任务行的 <b>📊 百分比</b> 可点开滑块调整完成进度（0-100%），勾选完成会自动设为 100%。<br/>
+      任务「指派给」选择登录账号后，<b>普通用户只能查看和操作指派给自己的任务</b>（勾选完成、进度、备注、状态、删除等都已按账号拦截），管理员看全部且权限最高；所有账号共享同一份云端清单，谁改了都会同步给其他人。<b>改派执行人、新建/重命名/删除版本、用户管理、导入备份仅管理员可用</b>。任务行的 <b>📊 百分比</b> 可点开滑块调整完成进度（0-100%），勾选完成会自动设为 100%。<br/>
       顶部搜索框可按<b>任务文字 / 执行人 / 编写人 / 活动 / 备注 / 版本名</b>过滤（Esc 或 × 清空）；删错任务别慌——删除后底部会出现「撤销」条，8 秒内可还原；底部「🧹 清除已完成」可一次性清理已完成任务（<b>只清理当前账号可见范围内的任务</b>，带确认）；「更多选项」里的截止日可用「今天 / 明天 / 下周」一键填入。<br/>
-      添加时点开"更多选项"可选 <b>版本</b> / <b>活动</b>：选版本后任务会<b>归入该版本、显示在版本内</b>（可折叠、点名称重命名、🗑 删除版本会把任务移出）；选活动后同一批多行任务都带上 🏷 活动标签。<br/>
+      添加时点开"更多选项"可选 <b>版本</b> / <b>活动</b>：选版本后任务会<b>归入该版本、显示在版本内</b>（可折叠、点名称重命名、🗑 删除版本会把任务移出；<b>管理员可按住版本标题的 ⠿ 拖动调整版本顺序</b>，顺序同步给所有账号）；选活动后同一批多行任务都带上 🏷 活动标签。<br/>
       点任务上的 ✏️ 可改文字 / 优先级 / 截止日 / 执行人 / 版本 / 活动 / 无需验证 / 是否活动 / 测试用例 / 备注；列表里的「👤 执行人」和「📝 备注」都可点开直接编辑（备注 Ctrl/⌘+回车 或 失焦保存，Esc 取消）；每条任务都带状态三态标签，<b>按类型显示不同文案</b>：<b>版本需求</b>显示灰色「测试用例未分配」（点一下即分配）→ 蓝色「测试用例编写中」→ 绿色「✓ 测试用例已完成」；<b>活动类任务</b>显示灰色「FT1未测」→ 蓝色「FT1测试中」→ 绿色「✓ FT1 已测」；点标签即可逐级流转，<b>整行底色同步区分</b>：未开始=浅灰底、进行中=<b>蓝底</b>（标题加粗）、已完成=绿底；点「无需验证」标签可切换，选中后整行置灰显示（置灰优先级最高）；<b>无需验证</b>和<b>已完成</b>的任务在每个版本内默认收起，显示在底部「▸ 展开无需验证 N 项」「▸ 展开已完成 N 项」按钮里，点一下才展开（展开状态会记住，并随备份搬运）。侧栏「📝 待办事项」是一个独立的轻量清单页：只填名称、点圆点完成、自动记录创建时间，适合随手记。<br/>
       侧栏「💡 验证TIPS」是验证流程小抄：点文字直接改、× 删除、＋ 新增，按住每行左侧的 ⠿ <b>可上下拖动调整顺序</b>（拖到哪行就在哪行插入，顺序会随备份搬运）。<br/>
-      侧栏星期右侧的「🔐 账号管理」<b>仅管理员可见</b>：可新增名称 / 账号 / 密码 / 备注，支持修改、删除、密码显示切换；内容随云端与备份一起搬运。<br/>
+      侧栏星期右侧的「🔐 账号管理」<b>登录后所有账号可用</b>：可新增名称 / 账号 / 密码 / 备注，支持修改、删除、密码显示切换。<b>每条记录只归属创建时的登录账号，存在该账号独立的云端私有行里；换设备登录同一账号仍可看到，但其他账号（包括 admin）都看不到，也不进入共享清单</b>。旧版本没有归属的记录，首次打开时归到 admin 私有行。<br/>
       侧栏「分类 → 活动」筛选的是所有标记为「是否活动」的任务（与"活动名称"文本无关）；在「分类 → 全部」里，填了"活动名称"或勾选了"是否活动"的任务会统一归入一个可折叠的「🎯 活动」块（像版本块一样，但不再按活动名称细分）；活动名称同时仍显示 🏷 标签。<br/>
+      <b>📝 生成今日完成</b>：按当前账号可见任务生成「今日完成工作 / 今日未完成工作 / 备注」文本，任务后带完成进度；生成后可在文本框里直接手动编辑并复制。勾选完成时会记录完成时间，老任务没有完成时间时按创建时间归集。<br/>
       <b>角色分工：</b>每条任务可分别指定「执行人 👤」和「用例编写人 ✍️」，两者<b>可以是同一人也可以是不同人</b>，都可填多个（顿号分隔）。侧栏「✍️ 用例编写 / 🧪 执行」两个分类按角色筛选：普通用户各自只看指派给自己的那一类任务（若一人兼两职，则两类都能看到且互不重复），管理员看全部。列表行同时显示 👤 执行人与 ✍️ 编写人标签，仅管理员可点开改派。<br/>
-      ☁️ 云端共享：任务 / 版本 / TIPS / 待办事项 / 链接 / 账号管理 / 登录账号都存一份在云端，任意设备打开同一网址后每 5 秒自动对齐（切回页面也会立即同步）。首次在某设备打开时，页面会先把该设备本机旧数据上传到云端作为初始内容；之后以云端为准。断网时仍可在本机继续用，恢复网络后点「☁️ 重新同步」即可。
+      ☁️ 云端共享：任务 / 版本 / TIPS / 待办事项 / 链接 / 登录账号都存一份在共享云端行，任意设备打开同一网址后每 5 秒自动对齐（切回页面也会立即同步）；「🔐 账号管理」条目存在<b>各账号独立私有云端行</b>，登录同一账号跨设备可见，不进入共享清单，其他账号看不到。首次在某设备打开时，页面会先把该设备本机旧数据上传到云端作为初始内容；之后以云端为准。断网时仍可在本机继续用，恢复网络后点「☁️ 重新同步」即可。
     </div>
 
     <div class="undoBar" id="undoBar" style="display:none">
@@ -944,11 +993,11 @@
     }
   }catch(e){ console.warn("云同步初始化失败", e); }
 
-  // 需要同步的全部本地数据键（密码 hash 也随备份同步，管理员换设备也能分配账号）
+  // 共享云端的数据键。账号管理不在此列：它走每账号私有云端行，不进入共享清单
   const SYNC_KEYS = [
     "startpage_todos_v2", "startpage_versions_v1", "startpage_tips_v1",
     "startpage_nvopen_v1", "startpage_links_v1", "startpage_simple_v1",
-    "startpage_accounts_v1", "startpage_login_users_v1", "startpage_calc_v1"
+    "startpage_login_users_v1", "startpage_calc_v1"
   ];
   const CLOUD_SLOT = "shared";
   let syncTimer = null, syncing = false, lastSyncAt = 0, cloudReady = false;
@@ -966,7 +1015,7 @@
     b.className = "syncBtn" + (cls ? " " + cls : "");
   }
   function snapshot(){
-    const o = { _app:"startpage", _v:"r8.9", _ts:Date.now() };
+    const o = { _app:"startpage", _v:"r9.2", _ts:Date.now() };
     SYNC_KEYS.forEach(k=>{ o[k] = localStorage.getItem(k); });
     return o;
   }
@@ -988,6 +1037,7 @@
     todos = load(); versions = loadV(); tips = loadTips(); nvOpen = loadNvOpen();
     links = loadLinks(); simple = loadSimple(); accounts = loadAccounts();
     loginUsers = readLoginUsers() || loginUsers;
+    ensureAccountOwners();
     fillAccountDatalist(); renderLinks(); renderSimple(); renderAccounts();
     if(currentUser && !loginUsers.some(u=>u.id===currentUser.id)) doLogout();
     else updateUserUI();
@@ -1057,8 +1107,9 @@
     }catch(e){ /* 轮询失败静默，下次再来 */ }
   }
   setInterval(cloudPoll, 5000);
+  setInterval(cloudPollAccounts, 5000);   // 账号管理私有行独立轮询，不干扰共享清单
   // 切回标签页立即对齐一次，减少"看起来没同步"的等待
-  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) cloudPoll(); });
+  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ cloudPoll(); cloudPollAccounts(); } });
   // 新设备首次打开时，先只拉账号列表（不覆盖业务数据），否则云端分配的账号在本机登录不了
   async function cloudPullAccountsOnly(){
     if(!cloud) return false;
@@ -1099,6 +1150,96 @@
     }
   }
 
+  /* ===== 账号管理私有云同步：每个登录账号一条独立云端行，不进共享清单 ===== */
+  const ACCT_CLOUD_PREFIX = "acct_";
+  let acctSyncTimer = null, acctSyncing = false, lastAcctSyncAt = 0, applyingAcctCloud = false;
+  function acctCloudSlot(){ return currentUser ? ACCT_CLOUD_PREFIX + currentUser.id : ""; }
+  function applyAccountPayload(arr){
+    if(!currentUser || !Array.isArray(arr)) return false;
+    const rows = arr.map(a=>({
+      id:String(a.id || uid()),
+      owner: currentUser.id,
+      name:String(a.name || ""),
+      user:String(a.user || ""),
+      pwd:String(a.pwd || ""),
+      note:String(a.note || ""),
+      ts:Number(a.ts) || Date.now()
+    }));
+    accounts = accounts.filter(a=>!isMyAccount(a)).concat(rows);
+    applyingAcctCloud = true;
+    try{ _nativeSetItem(ACCOUNT_KEY, JSON.stringify(accounts)); }
+    finally{ applyingAcctCloud = false; }
+    renderAccounts();
+    return true;
+  }
+  async function cloudPushAccounts(){
+    if(!cloud || !currentUser || acctSyncing) return;
+    const slot = acctCloudSlot(); if(!slot) return;
+    acctSyncing = true;
+    try{
+      const rows = accounts.filter(isMyAccount).map(a=>({ ...a, owner: currentUser.id }));
+      const { data, error } = await cloud.database.from("startpage_data").upsert({
+        owner_id: slot,
+        payload: { _app:"startpage-account-manager", accounts: rows },
+        owner_name: currentUser.username + "（账号管理私有）",
+        updated_at: new Date().toISOString()
+      }, { onConflict:"owner_id" }).select("updated_at");
+      if(error) throw error;
+      lastAcctSyncAt = Date.parse(data && data[0] && data[0].updated_at) || Date.now();
+    }catch(e){ console.warn("账号管理云端上传失败", e); }
+    finally{ acctSyncing = false; }
+  }
+  function scheduleAcctPush(){
+    if(!cloud || !currentUser || !cloudReady || applyingAcctCloud) return;
+    clearTimeout(acctSyncTimer);
+    acctSyncTimer = setTimeout(()=>{ acctSyncTimer = null; cloudPushAccounts(); }, 800);
+  }
+  async function cloudPullAccounts(){
+    if(!cloud || !currentUser) return false;
+    const slot = acctCloudSlot(); if(!slot) return false;
+    try{
+      const { data, error } = await cloud.database.from("startpage_data")
+        .select("payload, updated_at").eq("owner_id", slot).maybeSingle();
+      if(error) throw error;
+      if(data && data.payload){
+        if(applyAccountPayload(data.payload.accounts)){
+          lastAcctSyncAt = Date.parse(data.updated_at) || Date.now();
+          return true;
+        }
+      }
+      // 私有行还没有：从旧共享行里迁移属于当前账号的条目，避免历史数据丢失
+      const { data: shared, error: se } = await cloud.database.from("startpage_data")
+        .select("payload").eq("owner_id", CLOUD_SLOT).maybeSingle();
+      if(!se && shared && shared.payload && shared.payload["startpage_accounts_v1"]){
+        let legacy = null;
+        try{ legacy = JSON.parse(shared.payload["startpage_accounts_v1"]); }catch(e){}
+        if(Array.isArray(legacy)){
+          const adminId = (loginUsers.find(u=>u.role === "admin") || {}).id || "";
+          const mine = legacy.filter(a=>a && ((a.owner || adminId) === currentUser.id || (a.owner || adminId) === currentUser.username));
+          if(mine.length){
+            applyAccountPayload(mine);
+            await cloudPushAccounts();
+            return true;
+          }
+        }
+      }
+      // 云端还没有该账号的账号管理数据：把本机当前账号条目作为初始内容上传
+      await cloudPushAccounts();
+      return true;
+    }catch(e){ console.warn("账号管理云端拉取失败", e); return false; }
+  }
+  async function cloudPollAccounts(){
+    if(!cloud || !currentUser || acctSyncing || acctSyncTimer) return;
+    if(typeof editingAccountId !== "undefined" && editingAccountId) return;
+    try{
+      const { data, error } = await cloud.database.from("startpage_data")
+        .select("payload, updated_at").eq("owner_id", acctCloudSlot()).maybeSingle();
+      if(error || !data || !data.payload) return;
+      const ts = Date.parse(data.updated_at) || 0;
+      if(ts > lastAcctSyncAt && applyAccountPayload(data.payload.accounts)) lastAcctSyncAt = ts;
+    }catch(e){}
+  }
+
   const KEY = "startpage_todos_v2";
   const KEY_OLD = "startpage_todos_v1";
   const KEY_V = "startpage_versions_v1";
@@ -1129,6 +1270,8 @@
   function normTask(t){
     if(typeof t.progress !== "number" || isNaN(t.progress)) t.progress = t.done ? 100 : 0;
     t.progress = Math.max(0, Math.min(100, Math.round(t.progress)));
+    // 完成时间（今日完成汇总用）：老任务无此字段时按创建时间兜底
+    if(typeof t.doneAt !== "number" || !t.doneAt) t.doneAt = t.done ? (t.ts || Date.now()) : 0;
     // 用例编写人（与执行人 who 分开）：支持多人，用顿号/逗号分隔
     if(typeof t.writer !== "string") t.writer = "";
     // 测试状态（版本需求用）：untested 未提测 / testing 测试中 / done 测试完成
@@ -1227,7 +1370,7 @@
     const nt = (note||"").trim();
     items.forEach((text,i)=>{
       // ts 递减，保证先写的项目排在最前；新任务默认未分配 → 状态为「未分配 / 未测」
-      todos.unshift({ id:uid(), text, done:false, ts:now - i, pri, due:due||"", who:w, writer:wr, gid:g, activity:act, noverify:nv, isAct:ia, note:nt, ft1Tested:false, progress:0, testState:"untested", testProgress:{} });
+      todos.unshift({ id:uid(), text, done:false, ts:now - i, doneAt:0, pri, due:due||"", who:w, writer:wr, gid:g, activity:act, noverify:nv, isAct:ia, note:nt, ft1Tested:false, progress:0, testState:"untested", testProgress:{} });
     });
     save(); render();
   }
@@ -1235,6 +1378,7 @@
     const t = todos.find(x=>x.id===id); if(!t || !guardTask(t, "勾选完成")) return;
     t.done = !t.done;
     t.progress = t.done ? 100 : 0;    // 勾完成=100%，取消勾选=0%
+    t.doneAt = t.done ? Date.now() : 0;  // 记录完成时间，供「今日完成」汇总使用
     save(); render();
   }
   function remove(id){
@@ -1841,8 +1985,13 @@
 
   // 版本块：标题栏（折叠/名称/数量/重命名/删除）+ 内部任务列表
   function buildVerBlock(v, tasks){
-    const block = document.createElement("div"); block.className = "verBlock";
+    const block = document.createElement("div"); block.className = "verBlock"; block.dataset.vid = v.id;
     const head = document.createElement("div"); head.className = "verHead";
+    let drag = null;
+    if(isAdmin()){
+      drag = document.createElement("button"); drag.className = "verDrag"; drag.textContent = "⠿";
+      drag.title = "按住拖动调整版本顺序（仅管理员）";
+    }
     const caret = document.createElement("button"); caret.className = "verCaret";
     caret.textContent = v.collapsed ? "▸" : "▾"; caret.title = "折叠/展开";
     caret.onclick = ()=>{ v.collapsed = !v.collapsed; saveV(); render(); };
@@ -1864,7 +2013,7 @@
       if(!requireAdmin("删除版本")) return;
       if(confirm("删除版本「"+v.name+"」？\n版本内的任务会移出到列表（不会被删除）。")) deleteVersion(v.id);
     };
-    head.append(caret, name, count, vedit, vdel);
+    head.append(...(drag ? [drag] : []), caret, name, count, vedit, vdel);
     block.appendChild(head);
     if(!v.collapsed){
       // 已完成 与 无需验证 各自默认收起，其余任务正常显示
@@ -1929,6 +2078,109 @@
     });
     inp.addEventListener("blur", commit);
   }
+
+  // 版本块拖拽排序（仅管理员）：按住标题栏 ⠿ 拖动，落点按版本块上下半区判断
+  (function versionDragSort(){
+    const list = $("#list");
+    let dragId = null, dropTargetId = null, dropAfter = false;
+    function clearMark(){
+      list.querySelectorAll(".verBlock").forEach(b=>b.classList.remove("dragging","dropBefore","dropAfter"));
+    }
+    function mark(y){
+      clearMark();
+      const blocks = [...list.querySelectorAll(".verBlock")];
+      let idx = blocks.length;
+      for(let i=0;i<blocks.length;i++){
+        const r = blocks[i].getBoundingClientRect();
+        if(y < r.top + r.height/2){ idx = i; break; }
+      }
+      if(idx < blocks.length){
+        dropTargetId = blocks[idx].dataset.vid; dropAfter = false;
+        blocks[idx].classList.add("dropBefore");
+      }else if(blocks.length){
+        dropTargetId = blocks[blocks.length-1].dataset.vid; dropAfter = true;
+        blocks[blocks.length-1].classList.add("dropAfter");
+      }else{
+        dropTargetId = null;
+      }
+      const src = blocks.find(b=>b.dataset.vid===dragId);
+      if(src) src.classList.add("dragging");
+    }
+    list.addEventListener("pointerdown", e=>{
+      if(e.button != null && e.button !== 0) return;
+      const h = e.target.closest(".verDrag");
+      if(!h) return;
+      if(!isAdmin()){ requireAdmin("调整版本顺序"); return; }
+      e.preventDefault();
+      const block = h.closest(".verBlock");
+      if(!block || !block.dataset.vid) return;
+      dragId = block.dataset.vid; dropTargetId = null;
+      try{ h.setPointerCapture(e.pointerId); }catch(_){}
+      const move = ev=>{ if(dragId) mark(ev.clientY); };
+      const up = ()=>{
+        h.removeEventListener("pointermove", move);
+        h.removeEventListener("pointerup", up);
+        h.removeEventListener("pointercancel", up);
+        if(dragId && dropTargetId && dropTargetId !== dragId){
+          const from = versions.findIndex(v=>v.id===dragId);
+          if(from >= 0){
+            const [v] = versions.splice(from, 1);
+            let to = versions.findIndex(x=>x.id===dropTargetId);
+            if(to < 0) to = versions.length;
+            if(dropAfter) to++;
+            versions.splice(to, 0, v);
+            saveV(); render();
+          }
+        }
+        clearMark(); dragId = null; dropTargetId = null;
+      };
+      h.addEventListener("pointermove", move);
+      h.addEventListener("pointerup", up);
+      h.addEventListener("pointercancel", up);
+    });
+  })();
+
+  // 生成「今日完成」汇总：按当前账号可见任务统计，生成后可在面板里手动编辑
+  function isToday(ts){
+    if(!ts) return false;
+    const d = new Date(ts), n = new Date();
+    return d.getFullYear()===n.getFullYear() && d.getMonth()===n.getMonth() && d.getDate()===n.getDate();
+  }
+  function dailyLine(t, i){
+    return "(" + (i+1) + ")" + (t.text || "").trim() + "+" + (Number(t.progress)||0) + "%";
+  }
+  function buildDailyReport(){
+    const all = sortView(visibleTodos());
+    const doneToday = all.filter(t=>t.done && isToday(t.doneAt || t.ts));
+    const undone = all.filter(t=>!t.done);
+    const lines = ["今日完成工作："];
+    if(doneToday.length) doneToday.forEach((t,i)=>lines.push(dailyLine(t,i)));
+    else lines.push("（无）");
+    lines.push("今日未完成工作：");
+    if(undone.length) undone.forEach((t,i)=>lines.push(dailyLine(t,i)));
+    else lines.push("（无）");
+    lines.push("备注：");
+    return lines.join("\n");
+  }
+  $("#dailyBtn").onclick = ()=>{
+    const ta = $("#dailyOut");
+    ta.value = buildDailyReport();
+    $("#dailyPanel").classList.add("open");
+    ta.focus();
+    try{ ta.setSelectionRange(ta.value.length, ta.value.length); }catch(e){}
+  };
+  $("#dailyCloseBtn").onclick = ()=>$("#dailyPanel").classList.remove("open");
+  $("#dailyCopyBtn").onclick = async ()=>{
+    const ta = $("#dailyOut"), btn = $("#dailyCopyBtn");
+    let ok = false;
+    try{ await navigator.clipboard.writeText(ta.value); ok = true; }catch(e){}
+    if(!ok){
+      ta.select();
+      try{ ok = document.execCommand("copy"); }catch(e){}
+    }
+    if(ok){ btn.textContent = "已复制"; setTimeout(()=>btn.textContent="复制", 1200); }
+    else alert("复制失败，请手动选择文本复制");
+  };
 
   // 搜索：匹配任务文字 / 执行人 / 编写人 / 活动 / 备注 / 版本名
   let query = "";
@@ -2116,6 +2368,7 @@
       const r = JSON.parse(localStorage.getItem(ACCOUNT_KEY));
       if(Array.isArray(r)) return r.map(a=>({
         id: String(a.id || uid()),
+        owner: String(a.owner || ""),
         name: String(a.name || ""),
         user: String(a.user || ""),
         pwd:  String(a.pwd  || ""),
@@ -2126,9 +2379,34 @@
     return [];
   }
   function saveAccounts(){
-    if(!requireAdmin("修改账号管理")) return;
-    try{ localStorage.setItem(ACCOUNT_KEY, JSON.stringify(accounts)); }
+    if(!currentUser){ showLogin("请先登录后再保存账号管理"); return; }
+    try{
+      localStorage.setItem(ACCOUNT_KEY, JSON.stringify(accounts));
+      scheduleAcctPush();   // 只推当前账号的私有云端行
+    }
     catch(e){ alert("保存失败：本机存储空间可能已满"); }
+  }
+  // 账号管理条目按登录账号隔离：owner 记录归属账号 id；老数据没有 owner，首次由 admin 接管
+  function defaultAcctOwner(){
+    const admin = loginUsers.find(u=>u.role === "admin");
+    return admin ? admin.id : (currentUser ? currentUser.id : "");
+  }
+  function ensureAccountOwners(){
+    if(!currentUser) return;
+    let changed = false;
+    accounts.forEach(a=>{
+      if(!a.owner){ a.owner = defaultAcctOwner(); changed = true; }
+    });
+    if(changed) saveAccounts();
+  }
+  function isMyAccount(a){
+    if(!currentUser || !a) return false;
+    const owner = a.owner || defaultAcctOwner();
+    return owner === currentUser.id || owner === currentUser.username;
+  }
+  function visibleAccounts(){
+    if(!currentUser) return [];
+    return accounts.filter(isMyAccount);
   }
   let accounts = loadAccounts();
   let editingAccountId = null;         // 正在编辑的账号 id
@@ -2217,19 +2495,20 @@
   function renderAccounts(){
     const ul = $("#acctList"); if(!ul) return;
     ul.innerHTML = "";
-    accounts.slice().sort((a,b)=>b.ts-a.ts).forEach(a=> ul.appendChild(buildAcctLi(a)));
-    $("#acEmpty").style.display = accounts.length ? "none" : "block";
-    $("#acStat").textContent = accounts.length
-      ? `共 ${accounts.length} 条 · 已存密码 ${accounts.filter(a=>a.pwd).length} 条`
+    const rows = visibleAccounts().slice().sort((a,b)=>b.ts-a.ts);
+    rows.forEach(a=> ul.appendChild(buildAcctLi(a)));
+    $("#acEmpty").style.display = rows.length ? "none" : "block";
+    $("#acStat").textContent = rows.length
+      ? `本账号 ${rows.length} 条 · 已存密码 ${rows.filter(a=>a.pwd).length} 条（不与其他账号共享）`
       : "—";
   }
   function addAccount(){
-    if(!requireAdmin("添加账号")) return;
+    if(!currentUser){ showLogin("请先登录后再添加账号"); return; }
     const ni = $("#acName"), ui = $("#acUser"), pi = $("#acPwd"), ti = $("#acNote");
     const name = (ni.value||"").trim();
     if(!name){ alert("请先填写名称"); ni.focus(); return; }
     accounts.push({
-      id: uid(), name,
+      id: uid(), owner: currentUser.id, name,
       user: (ui.value||"").trim(),
       pwd: pi.value,
       note: (ti.value||"").trim(),
@@ -2467,7 +2746,8 @@
   // 右侧主区五视图统一切换：task / simple / tips / acct / users
   const mainEl = document.querySelector(".main");
   function setView(v){
-    if((v === "users" || v === "acct") && !isAdmin()) v = "task";
+    if((v === "acct" || v === "users") && !currentUser){ showLogin("请先登录"); return; }
+    if(v === "users" && !isAdmin()){ alert("用户管理仅管理员可用"); return; }
     if(v !== "simple") editingSimpleId = null;   // 离开待办事项页时丢弃未保存的编辑态
     if(v !== "acct")   editingAccountId = null;  // 离开账号管理页时丢弃未保存的编辑态
     mainEl.classList.toggle("simpleMode", v === "simple");
@@ -2692,7 +2972,7 @@
     }
     const data = {
       _app: "startpage",
-      _v: "r8.9",
+      _v: "r9.2",
       _scope: isAdmin() ? "admin-all" : "self-only",
       todos: todosRaw,
       versions: localStorage.getItem(KEY_V),
@@ -2810,11 +3090,12 @@
       ? ((isAdmin() ? "👑 " : "👤 ") + currentUser.username + (isAdmin() ? "（全部任务）" : "（仅本人任务）"))
       : "";
     $("#navUsers").hidden = !(on && isAdmin());
-    $("#acctBtn").hidden = !(on && isAdmin());   // 账号管理含密码，仅管理员可见
+    $("#acctBtn").hidden = !on;                  // 账号管理：登录后所有账号可进入，内容按账号隔离
     $("#impBtn").hidden = !(on && isAdmin());   // 导入会覆盖全量数据，仅管理员可用
     if(!on && mainEl.classList.contains("userMode")) setView("task");
-    if(!isAdmin() && mainEl.classList.contains("acctMode")) setView("task");
-    if(isAdmin()){ renderAccounts(); renderUsers(); }
+    if(!on && mainEl.classList.contains("acctMode")) setView("task");
+    if(on) renderAccounts();
+    if(isAdmin()) renderUsers();
   }
   async function initLogin(){
     $("#loginBtn").disabled = true;
@@ -2826,6 +3107,7 @@
     }
     const sid = localStorage.getItem(LOGIN_SESSION_KEY);
     currentUser = loginUsers.find(u=>u.id===sid) || null;
+    ensureAccountOwners();
     $("#loginBtn").disabled = false;
     fillAccountDatalist();
     if(currentUser) $("#loginOverlay").hidden = true;
@@ -2848,12 +3130,14 @@
     }
     if(!rec || await hashPwd(pwd, rec.salt) !== rec.hash){ setLoginMsg("账号或密码不正确（已刷新云端账号）"); return; }
     currentUser = rec;
+    ensureAccountOwners();
     localStorage.setItem(LOGIN_SESSION_KEY, rec.id);
     $("#loginPwd").value = "";
     $("#loginOverlay").hidden = true;
     updateUserUI(); setView("task"); render();
     cloudReady = true;
-    cloudPull();   // 登录后立即对齐云端数据
+    cloudPullAccounts();   // 先对齐本账号私有的账号管理数据
+    cloudPull();           // 再对齐共享清单
   }
   function doLogout(){
     currentUser = null;
@@ -2927,6 +3211,8 @@
     const ok = await cloudPullAccountsOnly();
     if(ok) await initLogin();   // 云端账号已写入 localStorage，重建内存 loginUsers + currentUser
     if(currentUser) cloudReady = true;
+    // 账号管理走每账号私有云端行，先对齐它，再处理共享清单
+    if(currentUser) await cloudPullAccounts();
     // 有迁移数据时以本地业务数据为准上传（此时账号已是云端账号，不会覆盖账号）
     if(hadMigration){ await cloudPush(); }
     else if(currentUser){ await cloudPull(); }
@@ -2934,7 +3220,7 @@
     render();
   })();
   $("#syncBtn").onclick = async ()=>{
-    if(currentUser){ await cloudPull(); }
+    if(currentUser){ await cloudPullAccounts(); await cloudPull(); }
     else{
       const ok = await cloudPullAccountsOnly();
       await initLogin();
